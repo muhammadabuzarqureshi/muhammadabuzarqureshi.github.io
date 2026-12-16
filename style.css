@@ -23,3 +23,6 @@ section{padding:54px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);position:relative;z-index:2}
 @media(max-width:860px){.links{gap:12px}.links a{font-size:.88rem}.hero{padding:56px 0 40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+
+h1 .word{margin-right:.18em}h1 .word:last-child{margin-right:0}
