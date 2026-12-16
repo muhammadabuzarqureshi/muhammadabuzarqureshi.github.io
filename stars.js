@@ -168,3 +168,5 @@
  }),{threshold:.1});
  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 })();
+
+;(function(){var s=document.createElement('script');s.src='chat.js?v=1';s.defer=true;document.body.appendChild(s);})();
