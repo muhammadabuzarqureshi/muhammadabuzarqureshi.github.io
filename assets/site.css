@@ -95,9 +95,9 @@ html:not(.js) .tabs{display:none}
 .pj h3{font-size:clamp(1.5rem,2.3vw,2rem);font-weight:820;font-stretch:106%}
 .go2{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:8px}.go2 a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:5px;text-decoration-color:var(--signal);text-decoration-thickness:2px}
 .pj .open{display:none}
-@media(min-width:680px) and (max-width:999px){.panels{grid-template-columns:1fr 1fr}}
-@media(min-width:1000px){
- .js .panels{display:flex;gap:10px;height:680px}.js .pj{flex:1 1 0;min-width:0;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}.js .pj.on{flex-grow:7}
+@media(min-width:680px) and (max-width:1179px){.panels{grid-template-columns:1fr 1fr}}
+@media(min-width:1180px){
+ .js .panels{display:flex;gap:10px;height:680px}.js .pj{flex:1 1 0;min-width:0;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}.js .pj.on{flex-grow:9}
  .js .pj .media{position:absolute;inset:0;height:380px}.js .pj .art{height:100%;aspect-ratio:auto}.js .pj:not(.on) .media{height:100%;border:0}.js .pj:not(.on) .art{filter:grayscale(1) brightness(.5);object-position:50% 50%}.js .pj:not(.on) .play{visibility:hidden}
  .js .pj .info{position:absolute;top:380px;left:0;width:560px;transition:opacity .35s .2s}.js .pj:not(.on) .info{opacity:0;visibility:hidden;transition:none}
  .js .pj .open{display:block;position:absolute;inset:0;z-index:3;background:linear-gradient(transparent 35%,rgba(8,9,10,.9) 80%);border:0;padding:0}.js .pj.on .open{display:none}

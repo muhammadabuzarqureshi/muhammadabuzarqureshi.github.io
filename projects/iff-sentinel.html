@@ -8,6 +8,7 @@
 <title>IFF-Sentinel | Muhammad Abu Zar Qureshi</title>
 <meta name="description" content="IFF-Sentinel, a project by Muhammad Abu Zar Qureshi. It attacks your own login server the way a real attacker would, and tells you what gets through.">
 <link rel="canonical" href="https://muhammadabuzarqureshi.github.io/projects/iff-sentinel.html">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:title" content="IFF-Sentinel | Muhammad Abu Zar Qureshi">
 <meta property="og:description" content="IFF-Sentinel, a project by Muhammad Abu Zar Qureshi. It attacks your own login server the way a real attacker would, and tells you what gets through.">
@@ -19,11 +20,11 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/theme.js?v=56013d98"></script>
-<link rel="stylesheet" href="/assets/site.css?v=56013d98">
-<script src="/assets/facts.js?v=56013d98" defer></script>
-<script src="/assets/site.js?v=56013d98" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "IFF-Sentinel", "description": "It attacks your own login server the way a real attacker would, and tells you what gets through.", "url": "https://muhammadabuzarqureshi.github.io/projects/iff-sentinel.html", "codeRepository": "https://github.com/muhammadabuzarqureshi/IFF-Sentinel", "author": {"@type": "Person", "@id": "https://muhammadabuzarqureshi.github.io/#person", "name": "Muhammad Abu Zar Qureshi"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": "https://muhammadabuzarqureshi.github.io/projects.html"}, {"@type": "ListItem", "position": 2, "name": "IFF-Sentinel", "item": "https://muhammadabuzarqureshi.github.io/projects/iff-sentinel.html"}]}]}</script>
+<script src="/assets/theme.js?v=839eacf7"></script>
+<link rel="stylesheet" href="/assets/site.css?v=839eacf7">
+<script src="/assets/facts.js?v=839eacf7" defer></script>
+<script src="/assets/site.js?v=839eacf7" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "codeRepository": "https://github.com/muhammadabuzarqureshi/IFF-Sentinel", "name": "IFF-Sentinel", "description": "It attacks your own login server the way a real attacker would, and tells you what gets through.", "url": "https://muhammadabuzarqureshi.github.io/projects/iff-sentinel.html", "author": {"@type": "Person", "@id": "https://muhammadabuzarqureshi.github.io/#person", "name": "Muhammad Abu Zar Qureshi"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": "https://muhammadabuzarqureshi.github.io/projects.html"}, {"@type": "ListItem", "position": 2, "name": "IFF-Sentinel", "item": "https://muhammadabuzarqureshi.github.io/projects/iff-sentinel.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -41,7 +42,7 @@
 <h2>How it <em class="hi">works</em></h2><ol class="steps"><li>A target file lists the server's addresses and a test account.</li><li>The Rust engine sends 14 attacks against OAuth logins, API keys and sessions.</li><li>Python writes a report with an explanation and a standard fix for every failed check.</li><li>An AI model on the same computer can add a second opinion. It never decides whether a check passed.</li></ol>
 <h2>How it's <em class="hi">tested</em></h2><div><p>The demo tests a server with 10 security holes, then the same server with the holes closed. That run is repeated on three operating systems after every change.</p><p>A check passes only when a normal request worked and the attack was clearly refused, so a server that answers everything with an error gets no passes.</p><table class="tbl"><thead><tr><th scope="col">Demo server</th><th scope="col">Passed</th><th scope="col">Failed</th></tr></thead><tbody><tr><th scope="row">With 10 holes</th><td>4</td><td>10</td></tr><tr><th scope="row">Holes closed</th><td>14</td><td>0</td></tr></tbody></table><figure class="fig"><img src="/assets/img/iff-sentinel-after.webp" alt="IFF-Sentinel report viewer: all 14 checks passed" width="1280" height="720" loading="lazy"><figcaption>The same server with the holes closed.</figcaption></figure></div>
 <h2>What it <em class="hi">can't do</em></h2><ul class="dots"><li>A clean report is not proof that a login is safe. These are 14 common mistakes, not all of them.</li><li>The AI's opinion can be wrong. In testing, the model once advised removing the line that closed a hole, so its text is now shown apart from the built-in fix.</li><li>It is only for systems you own or have permission to test.</li></ul></div>
-<div class="btns"><a class="btn" href="/projects/nullpath.html">Next: NullPath</a></div></div></section>
+<div class="btns"><a class="btn" href="/projects/packfocus-bot.html">Next: PackFocus-Bot</a></div></div></section>
 </main>
 <footer>
 <div class="ft">

@@ -66,14 +66,19 @@ def envelopes():
             + out + "</g></svg>")
 
 
+# One photo, one address: search engines match the picture on the page with the one in the data.
+PHOTO = "/assets/img/muhammad-abu-zar-qureshi.jpg"
+PORTRAIT = {"@type": "ImageObject", "@id": SITE + "/#photo", "url": SITE + PHOTO, "contentUrl": SITE + PHOTO, "width": 460, "height": 460, "caption": NAME}
+
+
 def portrait(extra=""):
-    return f'<img src="/assets/img/portrait.webp" alt="Abu Zar at the controls of a light aircraft, in uniform" width="460" height="460"{extra}>'
+    return f'<img src="{PHOTO}" alt="{NAME} at the controls of a light aircraft, in uniform" width="460" height="460"{extra}>'
 
 
 # ---------------------------------------------------------------- shared page shell
 PERSON = {
     "@type": "Person", "@id": SITE + "/#person", "name": NAME, "alternateName": ["Muhammad Abuzar Qureshi", "Abu Zar Qureshi"],
-    "url": SITE + "/", "image": SITE + "/assets/img/portrait.jpg", "jobTitle": ["Software Developer", "IT Manager"],
+    "url": SITE + "/", "image": PORTRAIT, "jobTitle": ["Software Developer", "IT Manager"],
     "description": "Software developer and IT manager in Lahore, Pakistan, working remotely with Hungary.",
     "address": {"@type": "PostalAddress", "addressLocality": "Lahore", "addressCountry": "PK"},
     "worksFor": [{"@type": "Organization", "name": "Kiss Péter Pál E.V."}, {"@type": "Organization", "name": "Siddiqia Rice Mills"}],
@@ -90,7 +95,7 @@ def page(path, title, desc, body, ld=None, index=True, shell=True):
     nav = "".join(f'<a href="{h}"' + (f' aria-current="{current(h)}"' if current(h) else "") + f">{t}</a>" for h, t in NAV)
     links = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)
     ldjson = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n' if ld else ""
-    robots = f'<link rel="canonical" href="{SITE}{here}">' if index else '<meta name="robots" content="noindex">'
+    robots = f'<link rel="canonical" href="{SITE}{here}">\n<meta name="robots" content="max-image-preview:large">' if index else '<meta name="robots" content="noindex">'
     ask = '<button class="ico ask" id="ask" type="button" aria-expanded="false" aria-controls="panel" aria-label="Ask about me">&gt;_<span>Ask about me</span></button>\n' if shell else ""
     panel = f'''<section id="panel" class="term" aria-label="Shell: ask about me" hidden>
 <div class="tbar"><span>guest@abuzar: ~</span><button type="button" aria-label="Close">{line("M6 6l12 12M18 6 6 18")}</button></div>
@@ -187,7 +192,8 @@ def panels():
     for i, (name, img, text, stack, repo) in enumerate(PROJECTS):
         links = f'<a href="{GH}/{repo}" rel="noopener">View {name} on GitHub</a>'
         if name in CASE_OF:
-            links = f'<a href="/projects/{CASE_OF[name]}.html">How {name} works</a><a href="{GH}/{repo}" rel="noopener" aria-label="Code for {name} on GitHub">Code</a>'
+            live = f'<a href="{LIVE[name]}">Try it</a>' if name in LIVE else ""
+            links = f'<a href="/projects/{CASE_OF[name]}.html">How {name} works</a>' + live + (f'<a href="{GH}/{repo}" rel="noopener" aria-label="Code for {name} on GitHub">Code</a>' if repo else "")
         art = shot(img, "", ' class="art" loading="lazy"')
         out += (f'<article class="pj{" on" if i == 0 else ""}">{media(name, art)}<button class="open" type="button" aria-label="Show {name} and play its video"><span>{name}</span></button>'
                 f'<div class="info"><h3>{name}</h3><p>{text}</p><p class="stack">{stack}</p><div class="go2">{links}</div></div></article>')
@@ -214,17 +220,17 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 {available}<div class="btns"><a class="btn go" href="/projects.html">View projects</a><a class="btn" href="/contact.html">Get in touch</a><a class="btn" href="/cv.html">CV</a></div></div>
 <div class="shot">{portrait(' fetchpriority="high"')}{INSTRUMENT}<span class="place">Lahore, Pakistan</span></div>
 </div></section>
-''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Five open-source projects, from security tools in Rust to AI assistants.</p>{panels()}') + '''
+''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Eight projects, from an HR system to an aircraft network lab. Play the video to see each one working.</p>{panels()}') + '''
 <section class="sec route"><div class="in"><div><h2>Lahore to <em class="hi">Hungary and the USA</em></h2><p class="lead">I live in Lahore and work remotely with both. Hungary shares a good part of my working day, and my evening is morning on the US East Coast.</p>
 <dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div><div><dt>US East Coast</dt><dd data-tz="America/New_York">UTC-5</dd></div></dl></div>
 <canvas id="globe" role="img" aria-label="Globe showing routes from Lahore to Budapest and to the USA"></canvas></div></section>
 ''' + f'<section class="sec"><div class="in deckwrap"><div><h2>Tech <em class="hi">stack</em></h2><div class="tabs" role="tablist" aria-label="Technology groups">{tabs}</div><div class="btns"><a class="btn" href="/skills.html">Where I\'ve used them</a></div></div><div class="deck">{deck}</div></div></section>',
-     ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "mainEntity": {"@id": SITE + "/#person"}}, PERSON]})
+     ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": {"@id": SITE + "/#person"}}, PERSON]})
 
 # ---------------------------------------------------------------- projects
-page("projects.html", f"Projects | {NAME}", f"Open-source projects by {NAME}: IFF-Sentinel, NullPath, Jarvis, PackFocus-Bot and Achivex Search, plus client and company work.",
-     hero('My <em class="hi">projects</em>', "Security tools, AI assistants and a search engine. The code for each one is public.")
-     + section(f'<h2>Open <em class="hi">source</em></h2>{panels()}', True)
+page("projects.html", f"Projects | {NAME}", f"Projects by {NAME}: Rosta, CyberSim, IFF-Sentinel, Service CRM, PackFocus-Bot, Jarvis, NullPath and Achivex Search, plus client and company work.",
+     hero('My <em class="hi">projects</em>', "An HR system, an aircraft network lab, security tools, AI assistants and a search engine. The code for five of them is on GitHub, and CyberSim runs in your browser.")
+     + section(f'<h2>Main <em class="hi">projects</em></h2>{panels()}', True)
      + section(f'<h2>Work for <em class="hi">companies</em></h2><p class="lead">This code is private, so here is what each job covers.</p>{rows(COMPANY_WORK)}', True)
      + section(f'<h2>Private <em class="hi">automation</em></h2>{rows(PRIVATE_WORK)}', True))
 
@@ -240,13 +246,16 @@ def table(head, body):
 
 for i, (key, c) in enumerate(CASES.items()):
     name, repo, url = c["name"], next(r for n, *_, r in PROJECTS if n == c["name"]), f"/projects/{key}.html"
+    code = f'<a class="btn go" href="{GH}/{repo}" rel="noopener">View the code</a>' if repo else ""
+    if name in LIVE:
+        code = f'<a class="btn go" href="{LIVE[name]}">Try it in your browser</a>' + code
     nxt = list(CASES)[(i + 1) % len(CASES)]
     facts = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in c["facts"])
     steps = "".join(f"<li>{s}</li>" for s in c["steps"])
     limits = "".join(f"<li>{s}</li>" for s in c["limits"])
     proof = prose(c["result"]) + (table(*c["table"]) if "table" in c else "") + (figure(*c["after"], ' loading="lazy"') if "after" in c else "")
     page(f"projects/{key}.html", f"{name} | {NAME}", f'{name}, a project by {NAME}. {c["lead"]}',
-         hero(name, c["lead"], f'<div class="btns"><a class="btn go" href="{GH}/{repo}" rel="noopener">View the code</a><a class="btn" href="/projects.html">All projects</a></div>')
+         hero(name, c["lead"], f'<div class="btns">{code}<a class="btn" href="/projects.html">All projects</a></div>')
          + section(figure(*c["figure"], ' fetchpriority="high"', name) + f'<dl class="facts">{facts}</dl>', True)
          + section(f'''<div class="case"><h2>The <em class="hi">problem</em></h2><div><p>{c["problem"]}</p></div>
 <h2>How it <em class="hi">works</em></h2><ol class="steps">{steps}</ol>
@@ -254,7 +263,7 @@ for i, (key, c) in enumerate(CASES.items()):
 <h2>What it <em class="hi">can't do</em></h2><ul class="dots">{limits}</ul></div>
 <div class="btns"><a class="btn" href="/projects/{nxt}.html">Next: {CASES[nxt]["name"]}</a></div>''', True),
          ld={"@context": "https://schema.org", "@graph": [
-             {"@type": "SoftwareSourceCode", "name": name, "description": c["lead"], "url": SITE + url, "codeRepository": f"{GH}/{repo}", "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME}},
+             {"@type": "SoftwareSourceCode", **({"codeRepository": f"{GH}/{repo}"} if repo else {}), "name": name, "description": c["lead"], "url": SITE + url, "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME}},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": SITE + "/projects.html"}, {"@type": "ListItem", "position": 2, "name": name, "item": SITE + url}]}]})
 
 # ---------------------------------------------------------------- certificates
@@ -306,7 +315,7 @@ page("about.html", f"About {NAME}", f"About {NAME}, a software developer and IT 
 {shell_input("about", ("help", "projects", "experience", "skills", "contact", "cv"))}
 </div></div></section>
 ''' + section(f'<h2>Quick <em class="hi">answers</em></h2><div class="faq">{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}</div>', True),
-     ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "mainEntity": PERSON}, shell=False)  # this page already has the shell
+     ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": PERSON}, shell=False)  # this page already has the shell
 
 # ---------------------------------------------------------------- contact and 404
 page("contact.html", f"Contact {NAME}", f"Contact {NAME}, software developer and IT manager in Lahore, Pakistan, by email or through LinkedIn and GitHub.",
@@ -316,8 +325,8 @@ page("404.html", f"Page not found | {NAME}", "This page does not exist.", hero('
 
 # ---------------------------------------------------------------- CV (standalone, made to print on A4)
 cv_jobs = "".join(f'<div class="j"><h3>{t}</h3><p class="o">{o} | <b>{d}</b></p><ul>{"".join(f"<li>{p}</li>" for p in pts)}</ul></div>' for t, o, d, _, _, _, pts in JOBS)
-cv_projects = "".join(f'<div class="j"><h3><a href="{GH}/{r}">{n}</a></h3><p class="o">{s}</p><p>{d}</p></div>' for n, _, d, s, r in PROJECTS[:3])
-cv_projects += f'<p><strong>Also public:</strong> PackFocus-Bot and Achivex Search (JavaScript)</p>'
+cv_projects = "".join(f'<div class="j"><h3><a href="{f'{GH}/{r}' if r else f'{SITE}/projects/{CASE_OF[n]}.html'}">{n}</a></h3><p class="o">{s}</p><p>{d}</p></div>' for n, _, d, s, r in PROJECTS[:3])
+cv_projects += f'<p><strong>Also:</strong> a CRM for a repair company (Python, React), PackFocus-Bot (Node.js), Jarvis (Python, React), NullPath (Rust) and Achivex Search (JavaScript)</p>'
 cv_projects += "".join(f"<p><strong>{a}:</strong> {c}</p>" for a, _, c in (COMPANY_WORK[2], *PRIVATE_WORK))
 cv_edu = "".join(f'<div class="j"><h3>{a}</h3><p class="o">{b} | <b>{c}</b></p></div>' for a, b, c in EDUCATION)
 cv_certs = "".join(f'<li><a href="{l}">{t}</a>, {i}, {d}</li>' for t, i, d, l, *_ in FEATURED[:4]) + f'<li>Ethical Hacking Essentials, EC-Council, Jun 2024</li><li><a href="{CERTS_LI}">All {CERT_COUNT} certificates on LinkedIn</a></li>'
@@ -342,8 +351,9 @@ save("cv.html", f'''<!DOCTYPE html>
 
 # ---------------------------------------------------------------- icon, sitemap, checks
 save("assets/favicon.svg", mark("f").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("currentColor", "#2a2c2e"))
-urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + ["/cv.html"]
-save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+PHOTO_MAP = f"<image:image><image:loc>{SITE}{PHOTO}</image:loc></image:image>"
+urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + list(LIVE.values()) + ["/cv.html"]
+save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod>{PHOTO_MAP if u in ("/", "/about.html") else ""}</url>\n" for u in urls) + "</urlset>\n")
 
 problems = []
 for f in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html")]:

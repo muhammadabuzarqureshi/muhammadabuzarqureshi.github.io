@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CyberSim: aircraft network security lab</title>
+<meta name="description" content="Build an aircraft's data network, attack it in simulation, measure what happens and fix it. Nine lessons with live labs.">
+<meta name="theme-color" content="#f1f4f6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/ui/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#sheet">Skip to the network</a>
+<header class="top">
+  <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M16 12 4 19v3l12-3 12 3v-3zM16 25l-5 3v1h10v-1z"/></svg>CyberSim</h1>
+  <nav class="modes" aria-label="Views">
+    <button type="button" data-mode="learn">Learn</button>
+    <button type="button" data-mode="lab">Lab</button>
+    <button type="button" data-mode="results">Results</button>
+  </nav>
+  <div class="tools">
+    <button type="button" id="undo" disabled>Undo</button>
+    <button type="button" id="open">Open</button>
+    <button type="button" id="save">Save</button>
+    <button type="button" id="theme" aria-pressed="false">Dark</button>
+    <input type="file" id="file" accept=".json,application/json" hidden aria-label="Open a saved network">
+  </div>
+</header>
+<main id="main">
+  <section id="left" class="left" aria-label="Lesson"></section>
+  <div class="middle">
+    <section class="bench" aria-label="Network">
+      <div class="bar">
+        <button type="button" id="run" class="go">Run</button>
+        <button type="button" id="step">Step</button>
+        <button type="button" id="finish">To the end</button>
+        <button type="button" id="reset">Reset</button>
+        <label class="speed">Speed
+          <select id="speed"><option value="0.0005">Very slow</option><option value="0.25">¼×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option></select>
+        </label>
+        <div class="clock"><output id="clock">0.000 s</output><progress id="progress" max="1" value="0" aria-label="Simulated time"></progress></div>
+      </div>
+      <div id="sheet" class="sheet" tabindex="-1"></div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+    <section id="traffic" class="traffic" aria-label="Traffic"></section>
+  </div>
+  <aside class="right">
+    <section id="cockpit" class="cockpit" aria-label="Screens"></section>
+    <section id="panel" class="panel" aria-label="Details"></section>
+  </aside>
+  <section id="results" class="results" aria-label="Results" hidden></section>
+</main>
+<noscript><p class="noscript">CyberSim runs in your browser and needs JavaScript.</p></noscript>
+</body>
+</html>

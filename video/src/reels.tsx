@@ -83,12 +83,57 @@ const jarvis: Parts = [
 /* ---------------------------------------------------------------- PackFocus-Bot */
 const packfocus: Parts = [
   [2.8, <Title name="PackFocus-Bot" line="A chat assistant for packaging companies." />],
-  [3.4, <Scene caption="It sits in the corner of your website"><Screen shots={["pack-page", "pack-0"]} /></Scene>],
-  [3.2, <Scene caption="A customer sends their logo"><Screen shots={["pack-1"]} from={[560, 0, 720]} to={[856, 112, 399]} /></Scene>],
-  [4.4, <Scene caption="They choose a box in four steps"><Screen shots={["pack-1", "pack-2", "pack-3", "pack-4"]} from={[856, 374, 399]} /></Scene>],
-  [4.2, <Scene caption="And see their logo on it"><Screen shots={["pack-5"]} from={[856, 20, 399]} to={[856, 296, 399]} move={[0.9, 2.2]} /></Scene>],
-  [3, <Scene caption="Then they ask for a quote"><Screen shots={["pack-6"]} from={[856, 250, 399]} to={[856, 390, 399]} /></Scene>],
+  [3, <Scene caption="It sits in the corner of your website"><Screen shots={["pack-page", "pack-0"]} /></Scene>],
+  [3.6, <Scene caption="A customer uploads their logo"><Screen shots={["pack-logo-0", "pack-logo-1"]} from={[800, 305, 480]} to={[800, 222, 480]} move={[1.5, 2]} /></Scene>],
+  [4.4, <Scene caption="They design the box in four steps"><Screen shots={["pack-1", "pack-2", "pack-3", "pack-4"]} from={[800, 92, 480]} /></Scene>],
+  [3.6, <Scene caption="And see that logo on it"><Screen shots={["pack-5"]} from={[800, 92, 480]} to={[880, 148, 320]} move={[0.9, 2]} /></Scene>],
+  [4, <Scene caption="With a Gemini key, the picture looks real"><Screen shots={["pack-real"]} from={[0, 66, 1280]} to={[60, 90, 1160]} move={[0.8, 3.4]} /></Scene>],
+  [3.2, <Scene caption="Then they ask for a quote"><Screen shots={["pack-6"]} from={[800, 100, 480]} to={[800, 280, 480]} /></Scene>],
   [3, <End name="PackFocus-Bot" repo="PackFocus-Bot" />],
+];
+
+/* ---------------------------------------------------------------- Rosta: a made-up company. The CV result is from rosta/timeline.py */
+const CV: [string, number, number, string][] = [["Full-time degree", 0, 34, "35 h"], ["Full-time job", 4, 25, "40 h"], ["Second full-time job", 6, 22, "40 h"]];
+const Impossible: React.FC = () => {
+  const verdict = useRise(1.9);
+  return <div style={{ display: "grid", gap: 20 }}>
+    {CV.map(([name, from, months, hours], i) => <div key={name} style={{ height: 96, marginLeft: from * 33.8, width: months * 33.8 * useRise(0.3 + i * 0.35), borderRadius: 12, background: i ? C.sky : C.raise, color: i ? C.ink : C.text, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 28px", boxSizing: "border-box", fontSize: 38, fontWeight: 740, whiteSpace: "nowrap", overflow: "hidden" }}><span>{name}</span><span>{hours}</span></div>)}
+    <div style={{ marginTop: 14, borderRadius: 14, padding: "26px 32px", background: C.signal, color: C.ink, fontSize: 54, fontWeight: 840, letterSpacing: "-0.02em", opacity: verdict, translate: `0 ${(1 - verdict) * 40}px` }}>115 hours a week, for 22 months</div>
+  </div>;
+};
+const rosta: Parts = [
+  [2.8, <Title name="Rosta" line="An HR system, from the first CV to payday." />],
+  [3.8, <Scene caption="People apply, then talk to an AI interviewer"><Screen shots={["hr-careers"]} to={[645, 100, 575]} /></Scene>],
+  [4.8, <Scene caption="It notices when a CV can't be true"><Impossible /></Scene>],
+  [3.6, <Scene caption="New people join the staff list"><Screen shots={["hr-people"]} from={[250, 0, 1030]} to={[270, 130, 760]} /></Scene>],
+  [4, <Scene caption="It works out pay and tax"><Screen shots={["hr-pay-people"]} from={[250, 0, 1030]} to={[592, 190, 688]} /></Scene>],
+  [4.4, <Scene caption="It points out what looks wrong"><Screen shots={["hr-pay-anomalies"]} from={[250, 0, 1030]} to={[275, 200, 900]} /></Scene>],
+  [4, <Scene caption="A person approves, then it's ready to pay"><Screen shots={["hr-pay-approved", "hr-pay-payout"]} from={[250, 0, 800]} /></Scene>],
+  [3, <End name="Rosta" note="Shown with a made-up company." />],
+];
+
+/* ---------------------------------------------------------------- CyberSim: every picture is a real run */
+const SHEET: [number, number, number] = [302, 88, 676];
+const cybersim: Parts = [
+  [2.8, <Title name="CyberSim" line="A network lab for aircraft." />],
+  [3.4, <Scene caption="Draw how the aircraft's systems talk"><Screen shots={["csim-0", "csim-1"]} from={SHEET} /></Scene>],
+  [3.4, <Scene caption="Then one device starts to lie"><Screen shots={["csim-2"]} from={SHEET} /></Scene>],
+  [4.2, <Scene caption="The pilots see a false altitude"><Screen shots={["csim-2"]} from={SHEET} to={[956, 51, 324]} move={[0.3, 1.2]} /></Scene>],
+  [4.4, <Scene caption="Switch on a protection and try again"><Screen shots={["csim-3"]} from={[978, 250, 302]} to={SHEET} move={[1.5, 2.5]} /></Scene>],
+  [3.8, <Scene caption="Open any message and see its bits"><Screen shots={["csim-bits"]} from={[302, 420, 676]} /></Scene>],
+  [4, <Scene caption="Compare every protection by numbers"><Screen shots={["csim-results"]} from={[100, 60, 1080]} to={[100, 310, 800]} /></Scene>],
+  [3, <End name="CyberSim" note="A simulation. Nothing is transmitted." />],
+];
+
+/* ---------------------------------------------------------------- Service CRM: a made-up company */
+const crm: Parts = [
+  [2.8, <Title name="Service CRM" line="It runs a repair company's day." />],
+  [3.4, <Scene caption="A customer asks for a repair online"><Screen shots={["crm-request"]} to={[190, 125, 900]} /></Scene>],
+  [3.8, <Scene caption="The office sends a technician"><Screen shots={["crm-jobs"]} to={[280, 150, 980]} /></Scene>],
+  [3.4, <Scene caption="The technician sees the job"><Screen shots={["crm-tech"]} to={[270, 150, 1000]} /></Scene>],
+  [3.6, <Scene caption="Then makes the invoice"><Screen shots={["crm-invoice"]} from={[190, 20, 900]} to={[265, 230, 745]} /></Scene>],
+  [4, <Scene caption="Their pay is worked out for them"><Screen shots={["crm-earn"]} from={[250, 20, 1030]} to={[280, 130, 980]} /></Scene>],
+  [3, <End name="Service CRM" note="Shown with a made-up company." />],
 ];
 
 /* ---------------------------------------------------------------- Achivex Search */
@@ -102,4 +147,4 @@ const achivex: Parts = [
 ];
 
 // The ids are the file names on the site
-export const REELS: Record<string, Parts> = { "iff-sentinel": sentinel, nullpath, jarvis, packfocus, achivex };
+export const REELS: Record<string, Parts> = { rosta, cybersim, "service-crm": crm, "iff-sentinel": sentinel, nullpath, jarvis, packfocus, achivex };

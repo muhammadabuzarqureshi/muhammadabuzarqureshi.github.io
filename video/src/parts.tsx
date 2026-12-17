@@ -32,12 +32,12 @@ export const Title: React.FC<{ name: string; line: string }> = ({ name, line }) 
   );
 };
 
-export const End: React.FC<{ name: string; repo: string; note?: string }> = ({ name, repo, note }) => (
+export const End: React.FC<{ name: string; repo?: string; note?: string }> = ({ name, repo, note }) => (
   <AbsoluteFill style={{ background: C.signal, padding: "0 90px", justifyContent: "center", color: C.ink }}>
     <Words style={{ fontSize: name.length > 9 ? 122 : 150, whiteSpace: "nowrap", fontWeight: 880, fontStretch: "112%", letterSpacing: "-0.035em", lineHeight: 1 }}>{name}</Words>
     <div style={{ height: 34 }} />
-    <Words at={0.2} style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.25 }}>{`github.com/muhammadabuzarqureshi`}</Words>
-    <Words at={0.28} style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.25 }}>{`/${repo}`}</Words>
+    <Words at={0.2} style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.25 }}>{repo ? "github.com/muhammadabuzarqureshi" : "muhammadabuzarqureshi.github.io"}</Words>
+    {repo ? <Words at={0.28} style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.25 }}>{`/${repo}`}</Words> : null}
     {note ? <div style={{ marginTop: 30, fontSize: 36, fontWeight: 600 }}>{note}</div> : null}
   </AbsoluteFill>
 );

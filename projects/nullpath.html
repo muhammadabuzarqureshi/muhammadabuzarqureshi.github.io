@@ -8,6 +8,7 @@
 <title>NullPath | Muhammad Abu Zar Qureshi</title>
 <meta name="description" content="NullPath, a project by Muhammad Abu Zar Qureshi. An experimental secure channel in Rust that hides message sizes and sends decoys next to every real message.">
 <link rel="canonical" href="https://muhammadabuzarqureshi.github.io/projects/nullpath.html">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NullPath | Muhammad Abu Zar Qureshi">
 <meta property="og:description" content="NullPath, a project by Muhammad Abu Zar Qureshi. An experimental secure channel in Rust that hides message sizes and sends decoys next to every real message.">
@@ -19,11 +20,11 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/theme.js?v=56013d98"></script>
-<link rel="stylesheet" href="/assets/site.css?v=56013d98">
-<script src="/assets/facts.js?v=56013d98" defer></script>
-<script src="/assets/site.js?v=56013d98" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "NullPath", "description": "An experimental secure channel in Rust that hides message sizes and sends decoys next to every real message.", "url": "https://muhammadabuzarqureshi.github.io/projects/nullpath.html", "codeRepository": "https://github.com/muhammadabuzarqureshi/NullPath", "author": {"@type": "Person", "@id": "https://muhammadabuzarqureshi.github.io/#person", "name": "Muhammad Abu Zar Qureshi"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": "https://muhammadabuzarqureshi.github.io/projects.html"}, {"@type": "ListItem", "position": 2, "name": "NullPath", "item": "https://muhammadabuzarqureshi.github.io/projects/nullpath.html"}]}]}</script>
+<script src="/assets/theme.js?v=839eacf7"></script>
+<link rel="stylesheet" href="/assets/site.css?v=839eacf7">
+<script src="/assets/facts.js?v=839eacf7" defer></script>
+<script src="/assets/site.js?v=839eacf7" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "codeRepository": "https://github.com/muhammadabuzarqureshi/NullPath", "name": "NullPath", "description": "An experimental secure channel in Rust that hides message sizes and sends decoys next to every real message.", "url": "https://muhammadabuzarqureshi.github.io/projects/nullpath.html", "author": {"@type": "Person", "@id": "https://muhammadabuzarqureshi.github.io/#person", "name": "Muhammad Abu Zar Qureshi"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": "https://muhammadabuzarqureshi.github.io/projects.html"}, {"@type": "ListItem", "position": 2, "name": "NullPath", "item": "https://muhammadabuzarqureshi.github.io/projects/nullpath.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -41,7 +42,7 @@
 <h2>How it <em class="hi">works</em></h2><ol class="steps"><li>Both sides sign a handshake of one 144-byte message each way, and derive the same root key.</li><li>The message and random padding are sealed into a 1,024-byte envelope with ChaCha20-Poly1305.</li><li>It goes out in a group with decoys. The message key decides which position is the real one.</li><li>Each key is used once and wiped, so a stolen key does not open older messages.</li></ol>
 <h2>How it's <em class="hi">tested</em></h2><div><p>The tests cover the handshake, late and out-of-order messages, forged and replayed packets, size limits and the C interface. They run on Linux, Windows and macOS on every push, and the C program is checked for memory errors with Valgrind.</p><p>Version 0.2.0 fixed a design fault in 0.1.0: both directions shared one key chain, so two people sending at once reused a key. Each direction now has its own keys.</p></div>
 <h2>What it <em class="hi">can't do</em></h2><ul class="dots"><li>It is an experiment. Use it to learn, not to protect people or data that matter.</li><li>It does not hide when you send, how often, or to whom.</li><li>Sending the envelopes over different routes is up to the app that uses it.</li></ul></div>
-<div class="btns"><a class="btn" href="/projects/jarvis.html">Next: Jarvis</a></div></div></section>
+<div class="btns"><a class="btn" href="/projects/rosta.html">Next: Rosta</a></div></div></section>
 </main>
 <footer>
 <div class="ft">

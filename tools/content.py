@@ -28,17 +28,23 @@ STACK = [
 # Listed on the CV only
 CV_SKILLS = ("Support", "IT helpdesk, technical support, user access, network faults")
 
-# name, image in assets/img (None = the drawn NullPath diagram), description, stack, repository
+# name, image in assets/img (None = the drawn NullPath diagram), description, stack, repository (None = private code)
 PROJECTS = [
+    ("Rosta", "rosta", "An HR system for Hungarian companies, from the first CV to payday. It interviews candidates with AI, spots career histories that cannot be true, and runs attendance, contracts and payroll.", "Python, FastAPI, React, TypeScript, PostgreSQL, Gemini", None),
+    ("CyberSim", "cybersim", "A network lab for aircraft. You draw the links between sensors, cockpit and ground, attack them in simulation, and measure which protection works. Nine lessons teach how each system talks.", "JavaScript, SVG, ARINC 429, AFDX, ACARS, ADS-B", None),
     ("IFF-Sentinel", "iff-sentinel", "Tests login code by attacking it. It sends 14 hostile requests, such as replayed logins and tampered tokens, to a running app and reports which ones get through. An AI model on the same computer can explain each finding, so no code leaves the machine.", "Rust, Python, Qwen2.5-Coder", "IFF-Sentinel"),
-    ("NullPath", None, "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys.", "Rust, C bindings", "NullPath"),
+    ("Service CRM", "service-crm", "Runs a repair company's day. Customers ask for a visit online, the office sends a technician, and the job becomes an invoice and the technician's pay.", "Python, Flask, React, SQLAlchemy", None),
+    ("PackFocus-Bot", "packfocus", "A website chat assistant for packaging companies. Customers upload a logo, see it on a box and ask for a quote. If one AI provider fails, it switches to another.", "Node.js, Gemini, OpenRouter, Edge-TTS", "PackFocus-Bot"),
     ("Jarvis", "jarvis", "A personal AI assistant that runs AI models on your own computer. It switches between local models for code, reasoning and chat, and comes with a web interface and installers.", "Python, React, Vite, Ollama", "jarvis-ai-system"),
-    ("PackFocus-Bot", "packfocus", "A website chat assistant for custom packaging companies. It is told to stay on packaging topics, falls back to a second AI provider when the first fails, and can read its answers aloud.", "Node.js, Gemini, OpenRouter, Edge-TTS", "PackFocus-Bot"),
+    ("NullPath", None, "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys.", "Rust, C bindings", "NullPath"),
     ("Achivex Search", "achivex", "A search engine with its own crawler and index. It ranks pages by term frequency, checks them for SEO problems, and includes an AI agent.", "Node.js, Express, Cheerio, Ollama", "achivex-search-engine"),
 ]
 
 # A video per project in assets/video, made in the video folder: name -> (file, seconds)
-VIDEOS = {"IFF-Sentinel": ("iff-sentinel", 23), "NullPath": ("nullpath", 22), "Jarvis": ("jarvis", 22), "PackFocus-Bot": ("packfocus", 24), "Achivex Search": ("achivex", 21)}
+VIDEOS = {"Rosta": ("rosta", 30), "CyberSim": ("cybersim", 29), "Service CRM": ("service-crm", 24), "IFF-Sentinel": ("iff-sentinel", 23), "NullPath": ("nullpath", 22), "Jarvis": ("jarvis", 22), "PackFocus-Bot": ("packfocus", 28), "Achivex Search": ("achivex", 21)}
+
+# Projects you can try in the browser
+LIVE = {"CyberSim": "/cybersim/"}
 
 COMPANY_WORK = [
     ("AI for Hungarian law", "Kiss Péter Pál E.V.", "Architecture, backend logic and API integration for AI software related to Hungarian law."),
@@ -48,7 +54,7 @@ COMPANY_WORK = [
 ]
 
 PRIVATE_WORK = [
-    ("AI automation systems", "Private projects", "Hungarian and personal projects, including youtube_autopilot, EGOM24-News-Publisher, Rosta-AI-HRM and ai-agent."),
+    ("AI automation systems", "Private projects", "Hungarian and personal projects, including youtube_autopilot, EGOM24-News-Publisher and ai-agent."),
     ("Automated YouTube channels", "Personal project", "A daily workflow, run from Git, that writes scripts, generates videos and schedules them using AI services."),
 ]
 
@@ -88,18 +94,18 @@ MORE_CERTS = [
 ]
 
 USED = [
-    ("Python", "The analysis side of IFF-Sentinel and the Jarvis assistant. Also a freeCodeCamp certificate in machine learning."),
+    ("Python", "The Rosta HR system, the server side of the Service CRM, the analysis side of IFF-Sentinel and the Jarvis assistant. Also a freeCodeCamp certificate in machine learning."),
     ("Rust", "The attack engine in IFF-Sentinel and the whole of NullPath."),
-    ("JavaScript and Node.js", "Achivex Search and PackFocus-Bot. React and Vite for the Jarvis interface."),
+    ("JavaScript and Node.js", "CyberSim, Achivex Search and PackFocus-Bot. React and Vite for the Jarvis, Rosta and CRM interfaces."),
     ("Backend and APIs", "Architecture, backend logic and API integration in my role at Kiss Péter Pál E.V."),
-    ("AI and local models", "Ollama models in Jarvis and Achivex, Gemini and OpenRouter in PackFocus-Bot, and AI work related to Hungarian law."),
+    ("AI and local models", "Ollama models in Jarvis and Achivex, Gemini and OpenRouter in PackFocus-Bot and Rosta, and AI work related to Hungarian law."),
     ("ERP and databases", "Day-to-day administration at Siddiqia Rice Mills."),
     ("Networks, servers and user support", "Siddiqia Rice Mills, including Microsoft 365, Google Workspace and email. IT operations and infrastructure at IGET Solutions before that."),
     ("Security", "ISO/IEC 27001:2022 Lead Auditor and Google Cybersecurity certificates, ethical hacking courses, and two security projects in Rust."),
 ]
 
 FAQ = [
-    (f"Who is {NAME}?", "I'm a software developer and IT manager in Lahore, Pakistan. I work remotely for Kiss Péter Pál E.V. in Hungary and manage IT at Siddiqia Rice Mills."),
+    (f"Who is {NAME}?", "I'm a software developer and IT manager in Lahore, Pakistan. My name is also written Muhammad Abuzar Qureshi. I work remotely for Kiss Péter Pál E.V. in Hungary and manage IT at Siddiqia Rice Mills."),
     ("How do you work with Hungary?", "Remotely from Lahore, since July 2026. The work covers software architecture, backend logic, API integration and AI related to Hungarian law."),
     ("What are you studying?", "Avionics engineering at The Superior University, since October 2022."),
 ]
@@ -109,7 +115,7 @@ MAN = [
     ("NAME", "abuzar - software developer and IT manager"),
     ("SYNOPSIS", "abuzar [--remote] [--backend] [--ai] [--security]"),
     ("DESCRIPTION", "I work where software, infrastructure and people meet. For a team in Hungary I write backend logic, connect APIs and work on AI related to Hungarian law. At Siddiqia Rice Mills I look after the ERP, the databases, the network and everyone's accounts. I also work remotely with the USA."),
-    ("PROJECTS", "Mostly security tools in Rust and AI assistants, some of which run entirely on local models."),
+    ("PROJECTS", "An HR system, an aircraft network lab, a repair company's CRM, security tools in Rust and AI assistants, some of which run entirely on local models."),
     ("EDUCATION", "Avionics engineering at The Superior University."),
     ("LOCATION", "Lahore, Pakistan"),
     ("NOTES", "Cares about reliable systems, clear communication and changes that are written down."),
@@ -117,6 +123,60 @@ MAN = [
 
 # Project pages, at /projects/<key>.html. Facts come from each repository's README.
 CASES = {
+    "rosta": {
+        "name": "Rosta",
+        "lead": "An HR system for Hungarian companies that covers the whole job, from the first CV to payday.",
+        "facts": [("Built with", "Python, FastAPI, React"), ("Languages", "Hungarian, English, German"), ("Automated tests", "113 passing"), ("Code", "Private")],
+        "figure": ("rosta", "Rosta reports page for a demo company: payroll cost, gross pay, net pay and taxes, with a chart by month", "Payroll reports. Every person and figure shown here is made up."),
+        "problem": "Hiring, staff records, attendance and payroll often live in separate places, so the same details get typed again and again. Rosta keeps them together: a hired candidate becomes an employee, and recorded hours become a payslip.",
+        "steps": ["A candidate uploads a CV and takes a voice interview with an AI, which asks about that CV.",
+                  "Fixed rules, not AI, check whether the career history is possible. The HR team gets a report and makes the decision.",
+                  "Employees clock in and out and ask for leave. Managers approve it.",
+                  "Payroll works out gross pay, taxes and net pay, and points out anything unusual before a person approves the month.",
+                  "It then makes the payslips, the bank payment file and the monthly tax return file."],
+        "result": ["In a trial month for a made-up company of 11 people, Rosta flagged a 42.7% jump in one person's net pay, the 49.5 hours of overtime behind it, and 32 missing hours for someone else.",
+                   "One demo employee had an invalid bank account number, and Rosta refused to make the payment file until it was corrected. The finished file held 11 payments, and its total matched the payroll."],
+        "table": (["On a made-up CV", "Hours a week"], [["Full-time degree", "35"], ["Full-time job", "40"], ["Second full-time job", "40"], ["All at once, for 22 months", "115"]]),
+        "after": ("rosta-payroll", "Rosta payroll page listing three findings: missing hours, a jump in net pay and high overtime", "What Rosta found before the month was approved."),
+        "limits": ["It does not send tax returns to the Hungarian tax authority. It makes the file, and a person submits it.",
+                   "A payroll accountant should confirm the pay rules before a company relies on them.",
+                   "The interviews and other AI features need a key from an AI provider such as Gemini."],
+    },
+    "cybersim": {
+        "name": "CyberSim",
+        "lead": "Build an aircraft's data network, attack it in simulation, and find out what protects it.",
+        "facts": [("Built with", "JavaScript, no libraries"), ("Covers", "ARINC 429, AFDX, ACARS, ADS-B"), ("Lessons", "9, each with a live lab"), ("Automated tests", "34 passing")],
+        "figure": ("cybersim", "CyberSim lesson: an infected tablet makes the captain's display show 15,396 ft while the aircraft is really at 12,397 ft", "An infected device has changed the altitude on the display, and nothing warns the pilots."),
+        "problem": "Aircraft systems were designed to survive faults, not attackers, and students rarely get to see one attacked. CyberSim does for aircraft what Cisco Packet Tracer does for office networks. The first version won a prize at my university, and this one is rebuilt from the start.",
+        "steps": ["You place sensors, switches, displays and radios on a sheet and join them.",
+                  "You put an attacker inside a cable, on a switch or on a radio channel.",
+                  "Every frame moves through the network in time order. You can open any of them and see its bits.",
+                  "The screens show what the pilots and the controller would see, next to what is true.",
+                  "The results page repeats the attack against each protection in turn and compares them."],
+        "result": ["No result is made up. The simulator knows which frames are real and compares the screens with the truth 50 times a second. The table comes from the final lab, where five attackers work on one aircraft.",
+                   "The tests decode published ADS-B messages to their known values, play every lesson to the end, and check 100 quiet runs for false alarms. There were none."],
+        "table": (["Protection", "Wrong altitude, no warning"], [["None", "12.0 s"], ["Port binding", "4.8 s"], ["Comparing three sensors", "0 s"], ["Everything on", "0 s"]]),
+        "after": ("cybersim-results", "CyberSim results page comparing protections by seconds of wrong altitude, lost data, false messages and ghost aircraft", "Each protection is tested alone, five times."),
+        "limits": ["It is for learning. It is not a certified model of a real aircraft.",
+                   "It never transmits anything and cannot reach real equipment.",
+                   "Signed sensor data is an experiment. AFDX does not have it today."],
+    },
+    "service-crm": {
+        "name": "Service CRM",
+        "lead": "It runs a repair company's day, from the customer's first request to the technician's pay.",
+        "facts": [("Built with", "Python, Flask, React"), ("Used by", "Admins, dispatchers, technicians"), ("Type", "Client work"), ("Code", "Private")],
+        "figure": ("service-crm", "CRM dashboard for a made-up appliance repair company", "The dashboard. The company, people and amounts shown here are made up."),
+        "problem": "A repair company has to follow every visit, who did it, which parts were used, whether the customer paid, and how much of that belongs to the technician. This keeps all of it in one place.",
+        "steps": ["A customer asks for a repair on a public form, or the office enters it.",
+                  "A dispatcher gives the job to a technician, who sees it in their own schedule.",
+                  "After the visit, the technician makes the invoice from the job.",
+                  "The system works out the technician's share of labor and parts, and what the company owes back for expenses.",
+                  "Admins follow payments, leave requests and staff from one dashboard."],
+        "result": ["It was checked with a made-up company. For 32 invoices, commission, refunds and totals were worked out a second time by a separate script, and all 32 matched."],
+        "after": ("service-crm-invoice", "Invoice for a washer repair from the made-up company Northside Appliance Repair", "An invoice for a made-up customer."),
+        "limits": ["The code and the client's name are private.",
+                   "Everything shown here uses a demo company, never real customers."],
+    },
     "iff-sentinel": {
         "name": "IFF-Sentinel",
         "lead": "It attacks your own login server the way a real attacker would, and tells you what gets through.",
@@ -135,21 +195,22 @@ CASES = {
                    "The AI's opinion can be wrong. In testing, the model once advised removing the line that closed a hole, so its text is now shown apart from the built-in fix.",
                    "It is only for systems you own or have permission to test."],
     },
-    "nullpath": {
-        "name": "NullPath",
-        "lead": "An experimental secure channel in Rust that hides message sizes and sends decoys next to every real message.",
-        "facts": [("Built with", "Rust, with a C interface"), ("Envelope size", "1,024 bytes"), ("Status", "Experimental"), ("License", "MIT or Apache-2.0")],
-        "figure": (None, "One 6-byte message becomes four envelopes of 1,024 bytes each. One is real and three are decoys.", "One short message, sent as four envelopes. Without the key, they look the same."),
-        "problem": "Encryption hides what a message says, but not how long it is. NullPath makes every message the same size.",
-        "steps": ["Both sides sign a handshake of one 144-byte message each way, and derive the same root key.",
-                  "The message and random padding are sealed into a 1,024-byte envelope with ChaCha20-Poly1305.",
-                  "It goes out in a group with decoys. The message key decides which position is the real one.",
-                  "Each key is used once and wiped, so a stolen key does not open older messages."],
-        "result": ["The tests cover the handshake, late and out-of-order messages, forged and replayed packets, size limits and the C interface. They run on Linux, Windows and macOS on every push, and the C program is checked for memory errors with Valgrind.",
-                   "Version 0.2.0 fixed a design fault in 0.1.0: both directions shared one key chain, so two people sending at once reused a key. Each direction now has its own keys."],
-        "limits": ["It is an experiment. Use it to learn, not to protect people or data that matter.",
-                   "It does not hide when you send, how often, or to whom.",
-                   "Sending the envelopes over different routes is up to the app that uses it."],
+    "packfocus-bot": {
+        "name": "PackFocus-Bot",
+        "lead": "A chat assistant that lets a packaging company's customers see their logo on a box before they ask for a quote.",
+        "facts": [("Built with", "Node.js"), ("Added with", "One line of HTML"), ("AI", "Gemini, then OpenRouter"), ("License", "MIT")],
+        "figure": ("packfocus", "PackFocus-Bot chat window on a demo website, showing a drawn box with the Siddiqia Rice Mills logo", "The assistant on a demo website, with a drawn mockup."),
+        "problem": "It is hard to order a custom box from a description. PackFocus-Bot shows the customer a picture first, then passes their details to the sales team.",
+        "steps": ["The customer uploads a logo and picks the box type, material, print style and size.",
+                  "Gemini makes a realistic picture of the box. Without a Gemini key, the server draws a simple one.",
+                  "The customer asks for a quote, and their details are saved and can be emailed to the team.",
+                  "For chat, it tries Gemini, then free OpenRouter models, then fixed replies, so there is always an answer."],
+        "result": ["The automated tests run on GitHub after every change. The whole path, from logo to quote form, has also been tried in a browser without any AI keys.",
+                   "Uploads are turned into new PNG files, which removes scripts hidden in SVG images. Logos and mockups are deleted after 24 hours."],
+        "after": ("packfocus-box", "A realistic brown cardboard box printed with the Siddiqia Rice Mills logo", "The same logo on a realistic picture made with Gemini."),
+        "limits": ["It is told to stay on packaging topics, but that is an instruction. An unusual message can still get an off-topic answer.",
+                   "Prices in the chat are estimates. The team sends the real quote.",
+                   "Realistic pictures need a Gemini key."],
     },
     "jarvis": {
         "name": "Jarvis",
@@ -165,5 +226,21 @@ CASES = {
                    "The installers add Node.js and Ollama if they are missing, and let you choose the models."],
         "limits": ["Small models make mistakes, so important answers need checking.",
                    "Some optional features use the internet: the web app's voice button, cloud models, online speech and web search."],
+    },
+    "nullpath": {
+        "name": "NullPath",
+        "lead": "An experimental secure channel in Rust that hides message sizes and sends decoys next to every real message.",
+        "facts": [("Built with", "Rust, with a C interface"), ("Envelope size", "1,024 bytes"), ("Status", "Experimental"), ("License", "MIT or Apache-2.0")],
+        "figure": (None, "One 6-byte message becomes four envelopes of 1,024 bytes each. One is real and three are decoys.", "One short message, sent as four envelopes. Without the key, they look the same."),
+        "problem": "Encryption hides what a message says, but not how long it is. NullPath makes every message the same size.",
+        "steps": ["Both sides sign a handshake of one 144-byte message each way, and derive the same root key.",
+                  "The message and random padding are sealed into a 1,024-byte envelope with ChaCha20-Poly1305.",
+                  "It goes out in a group with decoys. The message key decides which position is the real one.",
+                  "Each key is used once and wiped, so a stolen key does not open older messages."],
+        "result": ["The tests cover the handshake, late and out-of-order messages, forged and replayed packets, size limits and the C interface. They run on Linux, Windows and macOS on every push, and the C program is checked for memory errors with Valgrind.",
+                   "Version 0.2.0 fixed a design fault in 0.1.0: both directions shared one key chain, so two people sending at once reused a key. Each direction now has its own keys."],
+        "limits": ["It is an experiment. Use it to learn, not to protect people or data that matter.",
+                   "It does not hide when you send, how often, or to whom.",
+                   "Sending the envelopes over different routes is up to the app that uses it."],
     },
 }

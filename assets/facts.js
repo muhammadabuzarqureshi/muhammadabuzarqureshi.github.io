@@ -14,7 +14,7 @@ window.FACTS = {
   ],
   [
    "PROJECTS",
-   "Mostly security tools in Rust and AI assistants, some of which run entirely on local models."
+   "An HR system, an aircraft network lab, a repair company's CRM, security tools in Rust and AI assistants, some of which run entirely on local models."
   ],
   [
    "EDUCATION",
@@ -31,16 +31,34 @@ window.FACTS = {
  ],
  "projects": [
   [
+   "Rosta",
+   "Python, FastAPI, React, TypeScript, PostgreSQL, Gemini",
+   "/projects/rosta.html",
+   "An HR system for Hungarian companies, from the first CV to payday. It interviews candidates with AI, spots career histories that cannot be true, and runs attendance, contracts and payroll."
+  ],
+  [
+   "CyberSim",
+   "JavaScript, SVG, ARINC 429, AFDX, ACARS, ADS-B",
+   "/projects/cybersim.html",
+   "A network lab for aircraft. You draw the links between sensors, cockpit and ground, attack them in simulation, and measure which protection works. Nine lessons teach how each system talks."
+  ],
+  [
    "IFF-Sentinel",
    "Rust, Python, Qwen2.5-Coder",
    "/projects/iff-sentinel.html",
    "Tests login code by attacking it. It sends 14 hostile requests, such as replayed logins and tampered tokens, to a running app and reports which ones get through. An AI model on the same computer can explain each finding, so no code leaves the machine."
   ],
   [
-   "NullPath",
-   "Rust, C bindings",
-   "/projects/nullpath.html",
-   "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys."
+   "Service CRM",
+   "Python, Flask, React, SQLAlchemy",
+   "/projects/service-crm.html",
+   "Runs a repair company's day. Customers ask for a visit online, the office sends a technician, and the job becomes an invoice and the technician's pay."
+  ],
+  [
+   "PackFocus-Bot",
+   "Node.js, Gemini, OpenRouter, Edge-TTS",
+   "/projects/packfocus-bot.html",
+   "A website chat assistant for packaging companies. Customers upload a logo, see it on a box and ask for a quote. If one AI provider fails, it switches to another."
   ],
   [
    "Jarvis",
@@ -49,10 +67,10 @@ window.FACTS = {
    "A personal AI assistant that runs AI models on your own computer. It switches between local models for code, reasoning and chat, and comes with a web interface and installers."
   ],
   [
-   "PackFocus-Bot",
-   "Node.js, Gemini, OpenRouter, Edge-TTS",
-   "https://github.com/muhammadabuzarqureshi/PackFocus-Bot",
-   "A website chat assistant for custom packaging companies. It is told to stay on packaging topics, falls back to a second AI provider when the first fails, and can read its answers aloud."
+   "NullPath",
+   "Rust, C bindings",
+   "/projects/nullpath.html",
+   "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys."
   ],
   [
    "Achivex Search",
