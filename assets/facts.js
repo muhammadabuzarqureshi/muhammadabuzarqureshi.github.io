@@ -18,7 +18,7 @@ window.FACTS = {
   ],
   [
    "EDUCATION",
-   "Avionics engineering at The Superior University. Accountancy at Rise School of Accountancy."
+   "Avionics engineering at The Superior University."
   ],
   [
    "LOCATION",
@@ -142,13 +142,9 @@ window.FACTS = {
    "Avionics Engineering / Avionics Maintenance Technology",
    "The Superior University",
    "Oct 2022 to present"
-  ],
-  [
-   "Chartered Accountancy (Accounts)",
-   "Rise School of Accountancy / ICAP",
-   ""
   ]
  ],
+ "email": "abuzarq66@gmail.com",
  "linkedin": "https://www.linkedin.com/in/muhammad-abu-zar-qureshi",
  "github": "https://github.com/muhammadabuzarqureshi",
  "pdf": "/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf"

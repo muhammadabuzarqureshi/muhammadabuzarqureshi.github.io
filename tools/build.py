@@ -16,7 +16,7 @@ PDF = "/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf"
 save("assets/facts.js", "window.FACTS = " + json.dumps({
     "man": MAN, "projects": [[n, s, f"{GH}/{r}"] for n, _, _, s, r in PROJECTS], "jobs": [[t, o, d] for t, o, d, *_ in JOBS],
     "skills": [[g, ", ".join(t for _, t in items)] for g, items in STACK], "certs": [[t, i, l] for t, i, _, l, *_ in FEATURED],
-    "education": EDUCATION, "linkedin": LI, "github": GH, "pdf": PDF}, ensure_ascii=False, indent=1) + ";\n")
+    "education": EDUCATION, "email": EMAIL, "linkedin": LI, "github": GH, "pdf": PDF}, ensure_ascii=False, indent=1) + ";\n")
 # Changes with the files, so browsers never mix old styles with new pages.
 VER = hashlib.sha1((ROOT / "assets/site.css").read_bytes() + (ROOT / "assets/site.js").read_bytes() + (ROOT / "assets/facts.js").read_bytes()).hexdigest()[:8]
 
@@ -112,7 +112,7 @@ def page(path, title, desc, body, ld=None, index=True):
 <div class="ft">
 <div><a class="mark" href="/">{mark("m2")}<span>{NAME}</span></a><p>Software developer and IT manager in Lahore, Pakistan, working remotely with Hungary.</p><p>&copy; {TODAY.year} {NAME}</p></div>
 <div><h2>Pages</h2><ul>{links}</ul></div>
-<div><h2>Elsewhere</h2><ul><li><a href="{LI}" rel="me noopener">LinkedIn</a></li><li><a href="{GH}" rel="me noopener">GitHub</a></li><li><a href="/cv.html">CV</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul><li><a href="mailto:{EMAIL}">Email</a></li><li><a href="{LI}" rel="me noopener">LinkedIn</a></li><li><a href="{GH}" rel="me noopener">GitHub</a></li><li><a href="/cv.html">CV</a></li></ul></div>
 </div>
 <svg class="big" viewBox="0 0 1000 178" aria-hidden="true"><text x="500" y="166" text-anchor="middle" font-size="214" textLength="985" lengthAdjust="spacingAndGlyphs">QURESHI</text></svg>
 </footer>
@@ -223,9 +223,9 @@ page("about.html", f"About {NAME}", f"About {NAME}, a software developer and IT 
      ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "mainEntity": PERSON})
 
 # ---------------------------------------------------------------- contact and 404
-page("contact.html", f"Contact {NAME}", f"Contact {NAME}, software developer and IT manager in Lahore, Pakistan, through LinkedIn or GitHub.",
-     hero('Let\'s <em class="hi">talk</em>', "About a project, a role, or something broken that needs fixing. LinkedIn is the quickest way to reach me.") + f'''
-<section class="sec tight"><div class="in reach"><a class="go" href="{LI}" rel="me noopener"><span>Send me a message</span><b>LinkedIn</b></a><a href="{GH}" rel="me noopener"><span>Read my code</span><b>GitHub</b></a></div></section>''')
+page("contact.html", f"Contact {NAME}", f"Contact {NAME}, software developer and IT manager in Lahore, Pakistan, by email or through LinkedIn and GitHub.",
+     hero('Let\'s <em class="hi">talk</em>', "About a project, a role, or something broken that needs fixing. Send an email or a LinkedIn message.") + f'''
+<section class="sec tight"><div class="in reach"><a class="go" href="mailto:{EMAIL}"><span>{EMAIL}</span><b>Email</b></a><a href="{LI}" rel="me noopener"><span>Send me a message</span><b>LinkedIn</b></a><a href="{GH}" rel="me noopener"><span>Read my code</span><b>GitHub</b></a></div></section>''')
 page("404.html", f"Page not found | {NAME}", "This page does not exist.", hero('Off <em class="hi">course</em>', "There is no page at this address.", '<div class="btns"><a class="btn go" href="/">Go to the home page</a></div>'), index=False)
 
 # ---------------------------------------------------------------- CV (standalone, made to print on A4)
@@ -244,7 +244,7 @@ save("cv.html", f'''<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/cv.css"></head>
 <body><div class="bar"><a href="/">Back to the site</a><a class="go" href="/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf" download>Download PDF</a></div>
 <main><h1>{NAME}</h1><p class="r">Software Developer, IT Manager, Cybersecurity and AI Automation</p>
-<p class="c">Lahore, Pakistan &middot; <a href="{SITE}/">muhammadabuzarqureshi.github.io</a> &middot; <a href="{LI}">LinkedIn</a> &middot; <a href="{GH}">GitHub</a></p>
+<p class="c">Lahore, Pakistan &middot; <a href="mailto:{EMAIL}">{EMAIL}</a> &middot; <a href="{SITE}/">muhammadabuzarqureshi.github.io</a> &middot; <a href="{LI}">LinkedIn</a> &middot; <a href="{GH}">GitHub</a></p>
 <h2>Profile</h2><p>Software developer and IT manager with experience in backend and API integration, IT operations, user support, cybersecurity and AI automation. Currently working remotely with a Hungarian company on AI systems for Hungarian law, and supporting ERP, Microsoft 365, Google Workspace, networks and users as IT manager. I build reliable software, keep business systems running, automate repetitive work and support non-technical users clearly.</p>
 <h2>Experience</h2>{cv_jobs}
 <h2>Projects</h2>{cv_projects}

@@ -200,8 +200,8 @@
     ['skill|skills|stack|technology|technologies|tools|languages|language|programming|python|rust|javascript|react|sql|docker|code|node|typescript', 'Languages: Python, Rust, JavaScript, TypeScript and SQL. He also works with FastAPI, Node.js, React, PostgreSQL, Docker, Linux, Microsoft 365 and Google Workspace.', 'skills.html', 'Skills'],
     ['crm|dialer|youtube|fleet', 'His private work includes an enterprise CRM and Auto Dialer Pro for clients, dispatch and fleet software at IGET Solutions, and automated YouTube channels.', 'projects.html', 'Projects'],
     ['project|projects|portfolio|built|build|github|repo|repos|nullpath|sentinel|jarvis|packfocus|achivex|open|source', 'Public projects: IFF-Sentinel and NullPath (Rust), Jarvis (Python), PackFocus-Bot and Achivex Search (JavaScript). All are on GitHub.', 'projects.html', 'Projects'],
-    ['contact|reach|email|mail|linkedin|hire|hiring|available|availability|freelance|message|phone|whatsapp|connect|talk', 'The best way to reach him is a message on LinkedIn.', 'contact.html', 'Contact'],
-    ['accounting|accountancy|accountant|education|study|studies|studying|student|university|degree|avionics|superior|aviation|pilot|college', 'He has been studying avionics engineering at The Superior University since October 2022. He also studied accountancy at Rise School of Accountancy (ICAP).', 'about.html', 'About'],
+    ['contact|reach|email|mail|linkedin|hire|hiring|available|availability|freelance|message|phone|whatsapp|connect|talk', 'You can email him at ' + window.FACTS.email + ' or send a message on LinkedIn.', 'contact.html', 'Contact'],
+    ['education|study|studies|studying|student|university|degree|avionics|superior|aviation|pilot|college', 'He has been studying avionics engineering at The Superior University since October 2022.', 'about.html', 'About'],
     ['ai|ml|automation|llm|machine|learning|artificial|intelligence|model|models|chatbot', 'He works on AI related to Hungarian law, automates routine business tasks, and has built AI projects such as Jarvis, an assistant that runs on local models.', 'projects.html', 'Projects'],
     ['cv|resume|résumé|download|pdf', 'You can read his CV online or download it as a PDF.', 'cv.html', 'CV'],
     ['hi|hello|hey|salam|assalam', 'Hello! Ask about his work, projects, certificates or skills.', 'projects.html', 'Projects']
@@ -227,7 +227,7 @@
     skills: () => F.skills.flatMap(([g, l]) => [[key(g)], '    ' + l]),
     certificates: () => [...F.certs.map(([t, i, u]) => [link(t, u), '  ' + i]), '', ['All 15: ', link('certificates page', PAGES.certificates)]],
     education: () => F.education.flatMap(([a, b, c]) => [[key(a)], '    ' + b + (c ? ', ' + c : '')]),
-    contact: () => [['LinkedIn  ', link('muhammad-abu-zar-qureshi', F.linkedin)], ['GitHub    ', link('muhammadabuzarqureshi', F.github)]],
+    contact: () => [['Email     ', link(F.email, 'mailto:' + F.email)], ['LinkedIn  ', link('muhammad-abu-zar-qureshi', F.linkedin)], ['GitHub    ', link('muhammadabuzarqureshi', F.github)]],
     cv: () => [['Read it online: ', link('cv.html', PAGES.cv)], ['Download: ', link('CV as PDF', F.pdf)]]
   };
   const FILES = { 'about.txt': 'about', 'projects/': 'projects', 'experience.txt': 'experience', 'skills.txt': 'skills', 'certificates/': 'certificates', 'education.txt': 'education', 'contact.txt': 'contact', 'cv.pdf': 'cv' };
