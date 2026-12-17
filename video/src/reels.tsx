@@ -49,7 +49,7 @@ const nullpath: Parts = [
   [3.6, <Scene caption="NullPath makes every message equal"><Lengths even /></Scene>],
   [4.8, <Scene caption="Then it hides the real one among decoys"><Decoys /></Scene>],
   [3.4, <Scene caption="Tested on Linux, Windows and macOS"><Terminal size={46} cmd="cargo run --example conversation" lines={[{ t: "Both messages arrived.", c: C.good, at: 1.7 }]} /></Scene>],
-  [3.6, <End name="NullPath" repo="NullPath" note="For learning and experiments. Not reviewed yet." />],
+  [3.6, <End name="NullPath" repo="NullPath" note="For learning and experiments." />],
 ];
 
 /* ---------------------------------------------------------------- Jarvis */

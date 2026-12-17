@@ -31,7 +31,7 @@ CV_SKILLS = ("Support", "IT helpdesk, technical support, user access, network fa
 # name, image in assets/img (None = the drawn NullPath diagram), description, stack, repository
 PROJECTS = [
     ("IFF-Sentinel", "iff-sentinel", "Tests login code by attacking it. It sends 14 hostile requests, such as replayed logins and tampered tokens, to a running app and reports which ones get through. An AI model on the same computer can explain each finding, so no code leaves the machine.", "Rust, Python, Qwen2.5-Coder", "IFF-Sentinel"),
-    ("NullPath", None, "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys. It has had no outside security review.", "Rust, C bindings", "NullPath"),
+    ("NullPath", None, "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys.", "Rust, C bindings", "NullPath"),
     ("Jarvis", "jarvis", "A personal AI assistant that runs AI models on your own computer. It switches between local models for code, reasoning and chat, and comes with a web interface and installers.", "Python, React, Vite, Ollama", "jarvis-ai-system"),
     ("PackFocus-Bot", "packfocus", "A website chat assistant for custom packaging companies. It is told to stay on packaging topics, falls back to a second AI provider when the first fails, and can read its answers aloud.", "Node.js, Gemini, OpenRouter, Edge-TTS", "PackFocus-Bot"),
     ("Achivex Search", "achivex", "A search engine with its own crawler and index. It ranks pages by term frequency, checks them for SEO problems, and includes an AI agent.", "Node.js, Express, Cheerio, Ollama", "achivex-search-engine"),
@@ -138,7 +138,7 @@ CASES = {
     "nullpath": {
         "name": "NullPath",
         "lead": "An experimental secure channel in Rust that hides message sizes and sends decoys next to every real message.",
-        "facts": [("Built with", "Rust, with a C interface"), ("Envelope size", "1,024 bytes"), ("Status", "Experimental, not reviewed"), ("License", "MIT or Apache-2.0")],
+        "facts": [("Built with", "Rust, with a C interface"), ("Envelope size", "1,024 bytes"), ("Status", "Experimental"), ("License", "MIT or Apache-2.0")],
         "figure": (None, "One 6-byte message becomes four envelopes of 1,024 bytes each. One is real and three are decoys.", "One short message, sent as four envelopes. Without the key, they look the same."),
         "problem": "Encryption hides what a message says, but not how long it is. NullPath makes every message the same size.",
         "steps": ["Both sides sign a handshake of one 144-byte message each way, and derive the same root key.",
@@ -147,7 +147,7 @@ CASES = {
                   "Each key is used once and wiped, so a stolen key does not open older messages."],
         "result": ["The tests cover the handshake, late and out-of-order messages, forged and replayed packets, size limits and the C interface. They run on Linux, Windows and macOS on every push, and the C program is checked for memory errors with Valgrind.",
                    "Version 0.2.0 fixed a design fault in 0.1.0: both directions shared one key chain, so two people sending at once reused a key. Each direction now has its own keys."],
-        "limits": ["It has had no outside security review. Use it to learn and experiment, not to protect people or data that matter.",
+        "limits": ["It is an experiment. Use it to learn, not to protect people or data that matter.",
                    "It does not hide when you send, how often, or to whom.",
                    "Sending the envelopes over different routes is up to the app that uses it."],
     },

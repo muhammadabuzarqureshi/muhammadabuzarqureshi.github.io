@@ -40,7 +40,7 @@ window.FACTS = {
    "NullPath",
    "Rust, C bindings",
    "/projects/nullpath.html",
-   "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys. It has had no outside security review."
+   "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys."
   ],
   [
    "Jarvis",
