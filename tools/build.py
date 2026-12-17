@@ -172,7 +172,8 @@ def media(name, art):
     if name not in VIDEOS:
         return art
     file, secs = VIDEOS[name]
-    return (f'<div class="media">{art}<a class="play" href="/assets/video/{file}.mp4" data-name="{name}">'
+    ver = hashlib.sha1((ROOT / f"assets/video/{file}.mp4").read_bytes()).hexdigest()[:8]  # a new video gets a new address, so browsers don't replay an old copy
+    return (f'<div class="media">{art}<a class="play" href="/assets/video/{file}.mp4?v={ver}" data-name="{name}">'
             f'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Watch<i class="vh"> the {name} video, no sound,</i> <small>0:{secs}</small></span></a></div>')
 
 
