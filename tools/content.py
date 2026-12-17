@@ -23,9 +23,9 @@ STACK = [
 
 # name, image in assets/img (None = drawn radar), description, stack, repository
 PROJECTS = [
-    ("IFF-Sentinel", None, "Tests login code by attacking it. It sends 14 hostile requests, such as replayed logins and tampered tokens, to a running app and reports which ones get through. A local AI model then explains each finding, so no code leaves the machine.", "Rust, Python, Qwen2.5-Coder", "IFF-Sentinel"),
-    ("NullPath", "nullpath", "An encrypted channel that also hides traffic patterns. Every message is padded to the same size and can travel over several paths, so an observer learns less from packet sizes and timing.", "Rust, C bindings", "NullPath"),
-    ("Jarvis", "jarvis", "A personal AI assistant that runs on your own computer. It switches between local models for code, reasoning and chat, and comes with a web interface and installers.", "Python, React, Vite, Ollama", "jarvis-ai-system"),
+    ("IFF-Sentinel", None, "Tests login code by attacking it. It sends 14 hostile requests, such as replayed logins and tampered tokens, to a running app and reports which ones get through. An AI model on the same computer can explain each finding, so no code leaves the machine.", "Rust, Python, Qwen2.5-Coder", "IFF-Sentinel"),
+    ("NullPath", "nullpath", "An encrypted channel that also hides traffic patterns. Every message is padded to the same size and can travel over several paths, so an observer learns less from packet sizes.", "Rust, C bindings", "NullPath"),
+    ("Jarvis", "jarvis", "A personal AI assistant that runs AI models on your own computer. It switches between local models for code, reasoning and chat, and comes with a web interface and installers.", "Python, React, Vite, Ollama", "jarvis-ai-system"),
     ("PackFocus-Bot", "packfocus", "A website chat assistant for custom packaging companies. It stays on packaging topics, falls back to a second AI provider when the first fails, and can read its answers aloud.", "Node.js, Gemini, OpenRouter, Edge-TTS", "PackFocus-Bot"),
     ("Achivex Search", "achivex", "A search engine with its own crawler and index. It ranks pages by term frequency, checks them for SEO problems, and includes an AI agent.", "Node.js, Express, Cheerio, Ollama", "achivex-search-engine"),
 ]
