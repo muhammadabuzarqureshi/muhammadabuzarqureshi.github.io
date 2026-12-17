@@ -1,10 +1,12 @@
 """Builds every page from tools/content.py. Run: python tools/build.py
 Standard library only. Output goes to the repository root."""
-import datetime, html, json, pathlib, re
+import datetime, hashlib, html, json, pathlib, re
 from content import *
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TODAY = datetime.date.today()
+# Changes with the files, so browsers never mix old styles with new pages.
+VER = hashlib.sha1((ROOT / "assets/site.css").read_bytes() + (ROOT / "assets/site.js").read_bytes()).hexdigest()[:8]
 
 
 def save(path, text):
@@ -81,8 +83,8 @@ def page(path, title, desc, body, ld=None, index=True):
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js"></script>
-<link rel="stylesheet" href="/assets/site.css">
-<script src="/assets/site.js" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v={VER}">
+<script src="/assets/site.js?v={VER}" defer></script>
 {ldjson}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -154,9 +156,9 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 <div class="shot">{portrait(' fetchpriority="high"')}{INSTRUMENT}<span class="place">Lahore, Pakistan</span></div>
 </div></section>
 ''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Five open-source projects, from security tools in Rust to AI assistants.</p>{panels()}') + '''
-<section class="sec route"><div class="in"><div><h2>Lahore to <em class="hi">Budapest</em></h2><p class="lead">I live in Lahore and write software for a team in Hungary. The clocks are three to four hours apart, so we share a good part of the working day.</p>
-<dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div></dl></div>
-<canvas id="globe" role="img" aria-label="Globe showing the route from Lahore to Budapest"></canvas></div></section>
+<section class="sec route"><div class="in"><div><h2>Lahore to <em class="hi">Hungary and the USA</em></h2><p class="lead">I live in Lahore and work remotely with both. Hungary shares a good part of my working day, and my evening is morning on the US East Coast.</p>
+<dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div><div><dt>US East Coast</dt><dd data-tz="America/New_York">UTC-5</dd></div></dl></div>
+<canvas id="globe" role="img" aria-label="Globe showing routes from Lahore to Budapest and to the USA"></canvas></div></section>
 ''' + f'<section class="sec"><div class="in deckwrap"><div><h2>Tech <em class="hi">stack</em></h2><div class="tabs" role="tablist" aria-label="Technology groups">{tabs}</div><div class="btns"><a class="btn" href="/skills.html">Where I\'ve used them</a></div></div><div class="deck">{deck}</div></div></section>',
      ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "mainEntity": {"@id": SITE + "/#person"}}, PERSON]})
 
@@ -167,7 +169,7 @@ page("projects.html", f"Projects | {NAME}", f"Open-source projects by {NAME}: IF
      + section(f'<h2>Work for <em class="hi">companies</em></h2><p class="lead">This code is private, so here is what each job covers.</p>{rows(COMPANY_WORK)}', True))
 
 # ---------------------------------------------------------------- certificates
-fan = "".join(f'<article class="cert"><div class="pic{" logo" if lg else ""}"><img src="/assets/img/certs/{im}.webp" alt="{al}"></div><div class="tx"><h3>{t}</h3><p>{i}</p><p>{d}</p><a href="{l}" rel="noopener" aria-label="Verify certificate: {t}">Verify certificate</a></div></article>' for t, i, d, l, im, lg, al in FEATURED)
+fan = "".join(f'<article class="cert"><div class="pic{" logo" if lg else ""}"><img src="/assets/img/certs/{im}.webp" alt="{al}"></div><div class="tx"><h3>{t}</h3><p>{i}</p><p>{d}</p><a href="{l}" rel="noopener" aria-label="Verify certificate: {t}">Verify certificate</a></div></article>' for t, i, d, l, im, lg, al in (FEATURED[k] for k in (3, 1, 0, 2, 4)))  # ISO 27001 in the middle
 more = "".join(f'<li><img src="/assets/img/certs/{im}.webp" alt="" width="46" height="46" loading="lazy"><div><b>{t}</b><span>{d}</span></div></li>' for t, d, im in MORE_CERTS)
 page("certificates.html", f"Certificates | {NAME}", f"Certificates held by {NAME}, including ISO/IEC 27001:2022 Lead Auditor, Google Cybersecurity and Machine Learning with Python, with links to verify them.",
      hero('My <em class="hi">certificates</em>', "Fifteen certificates in security, programming and management. These five link straight to the issuer, so you can check them.") + f'''
@@ -196,7 +198,7 @@ page("skills.html", f"Skills | {NAME}", f"Skills of {NAME} and where he has used
 page("about.html", f"About {NAME}", f"About {NAME}, a software developer and IT manager in Lahore, Pakistan, who studies avionics and works remotely with Hungary.",
      hero('About <em class="hi">me</em>', "Software, IT and aircraft electronics, all from Lahore.") + f'''
 <section class="sec tight"><div class="in bio">{portrait()}<div><h2>I like systems that <em class="hi">hold up</em></h2>
-<p>I work where software, infrastructure and people meet. For a team in Hungary I write backend logic, connect APIs and work on AI related to Hungarian law. At Siddiqia Rice Mills I look after the ERP, the databases, the network and everyone's accounts.</p>
+<p>I work where software, infrastructure and people meet. For a team in Hungary I write backend logic, connect APIs and work on AI related to Hungarian law. At Siddiqia Rice Mills I look after the ERP, the databases, the network and everyone's accounts. I also work remotely with the USA.</p>
 <p>I also study avionics at Superior University. My public projects are mostly security tools in Rust and AI assistants, some of which run entirely on local models.</p>
 <p>I care about reliable systems, clear communication and changes that are written down.</p>
 <div class="btns"><a class="btn go" href="/experience.html">My experience</a><a class="btn" href="/cv.html">CV</a></div></div></div></section>
@@ -242,7 +244,7 @@ for f in ROOT.glob("*.html"):
     t = f.read_text(encoding="utf-8")
     if not t.rstrip().endswith("</html>"):
         problems.append(f"{f.name}: cut off, no closing </html>")
-    for u in set(re.findall(r'(?:href|src)="(/[^"#]*)"', t)) | {u.replace(SITE, "") for u in re.findall(r'content="(' + SITE + r'/assets[^"]+)"', t)}:
+    for u in set(re.findall(r'(?:href|src)="(/[^"#?]*)', t)) | {u.replace(SITE, "") for u in re.findall(r'content="(' + SITE + r'/assets[^"]+)"', t)}:
         if not (ROOT / (u.lstrip("/") or "index.html")).exists():
             problems.append(f"{f.name}: missing file {u}")
 print("\n".join(sorted(problems)) or "All pages built and checked.")

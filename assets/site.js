@@ -119,21 +119,43 @@
   const fan = $('.fan');
   if (fan) {
     const cs = $$('.cert', fan);
-    const lay = () => { const mid = fan.scrollLeft + fan.clientWidth / 2; cs.forEach(c => { const o = Math.max(-2, Math.min(2, (c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + 22))); c.style.setProperty('--o', o.toFixed(3)); c.style.setProperty('--a', Math.abs(o).toFixed(3)); }); };
-    fan.addEventListener('scroll', () => requestAnimationFrame(lay), { passive: true }); addEventListener('resize', lay);
-    $$('.arrows button').forEach(b => b.addEventListener('click', () => fan.scrollBy({ left: +b.dataset.d * (cs[0].offsetWidth + 22), behavior: still ? 'auto' : 'smooth' })));
-    lay();
+    const wide = matchMedia('(hover:hover) and (min-width:900px)'), mid = cs.length >> 1;
+    let cur = mid;
+    cs.forEach((c, i) => { c.style.setProperty('--s', i - mid); c.style.setProperty('--n', Math.abs(i - mid)); });
+    const pick = i => { cur = Math.max(0, Math.min(cs.length - 1, i)); cs.forEach((c, k) => { c.classList.toggle('on', k === cur); c.style.setProperty('--z', 8 - Math.abs(k - cur)); }); };
+    const centre = (i, smooth) => fan.scrollTo({ left: cs[i].offsetLeft - fan.offsetLeft + cs[i].offsetWidth / 2 - fan.clientWidth / 2, behavior: smooth && !still ? 'smooth' : 'instant' });
+    const lay = () => {
+      if (wide.matches) return;
+      const m = fan.getBoundingClientRect().left + fan.clientWidth / 2; let best = 0, near = 9;
+      cs.forEach((c, i) => {
+        const b = c.getBoundingClientRect(), o = Math.max(-2, Math.min(2, (b.left + b.width / 2 - m) / (c.offsetWidth + 22)));
+        c.style.setProperty('--o', o.toFixed(3)); c.style.setProperty('--a', Math.abs(o).toFixed(3));
+        if (Math.abs(o) < near) { near = Math.abs(o); best = i; }
+      });
+      pick(best);
+    };
+    const go = i => { i = Math.max(0, Math.min(cs.length - 1, i)); if (wide.matches) pick(i); else centre(i, true); };
+    cs.forEach((c, i) => {
+      c.addEventListener('pointerenter', e => { if (wide.matches && e.pointerType === 'mouse') pick(i); });
+      c.addEventListener('focusin', () => { if (wide.matches) pick(i); });
+    });
+    $$('.arrows button').forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.d)));
+    fan.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(cur + d); } });
+    fan.addEventListener('scroll', () => requestAnimationFrame(lay), { passive: true });
+    const reset = () => { pick(cur); if (!wide.matches) { centre(cur); lay(); } };
+    addEventListener('resize', lay); wide.addEventListener('change', reset); reset();
   }
 
-  /* ---- globe: Lahore to Budapest ---- */
+  /* ---- globe: Lahore to Budapest and the USA ---- */
   const globe = $('#globe');
   if (globe) {
-    const rad = Math.PI / 180, A = [31.52, 74.36, 'Lahore'], B = [47.5, 19.04, 'Budapest'];
+    const rad = Math.PI / 180, A = [31.52, 74.36, 'Lahore'], B = [47.5, 19.04, 'Budapest'], C = [39.8, -98.6, 'USA'];
     const v = (la, lo) => [Math.cos(la * rad) * Math.sin(lo * rad), Math.sin(la * rad), Math.cos(la * rad) * Math.cos(lo * rad)];
-    let ry = -48 * rad, rx = 30 * rad, t = 0, drag = null, ink, hot, txt;
+    let ry = 5 * rad, rx = 58 * rad, t = 0, drag = null, ink, hot, txt;
     const spin = ([x, y, z]) => { const X = x * Math.cos(ry) + z * Math.sin(ry), Z = -x * Math.sin(ry) + z * Math.cos(ry); return [X, y * Math.cos(rx) - Z * Math.sin(rx), y * Math.sin(rx) + Z * Math.cos(rx)]; };
-    const a = v(A[0], A[1]), b = v(B[0], B[1]), om = Math.acos(a[0] * b[0] + a[1] * b[1] + a[2] * b[2]);
-    const arc = k => { const p = Math.sin((1 - k) * om) / Math.sin(om), q = Math.sin(k * om) / Math.sin(om), up = 1 + Math.sin(k * Math.PI) * .14; return spin([0, 1, 2].map(i => (a[i] * p + b[i] * q) * up)); };
+    const a = v(A[0], A[1]);
+    const route = b => { const om = Math.acos(a[0] * b[0] + a[1] * b[1] + a[2] * b[2]); return k => { const p = Math.sin((1 - k) * om) / Math.sin(om), q = Math.sin(k * om) / Math.sin(om), up = 1 + Math.sin(k * Math.PI) * .14; return spin([0, 1, 2].map(i => (a[i] * p + b[i] * q) * up)); }; };
+    const b = v(B[0], B[1]), us = v(C[0], C[1]), arcs = [route(b), route(us)];
     const draw = (c, { w, h }) => {
       c.clearRect(0, 0, w, h);
       const r = Math.min(w, h) * .44, P = ([x, y]) => [w / 2 + x * r, h / 2 - y * r];
@@ -142,13 +164,14 @@
       for (let la = -75; la <= 75; la += 15) path(k => spin(v(la, k * 360)), 72);
       for (let lo = 0; lo < 360; lo += 15) path(k => spin(v(-90 + k * 180, lo)), 36);
       c.globalAlpha = .8; c.beginPath(); c.arc(w / 2, h / 2, r, 0, 7); c.stroke();
-      c.globalAlpha = 1; c.strokeStyle = hot; c.lineWidth = 2.5; path(arc, 48);
+      c.globalAlpha = 1; c.strokeStyle = hot; c.lineWidth = 2.5; arcs.forEach(f => path(f, 64));
       if (!drag && !still) t = (t + .0035) % 1;
-      const pl = arc(still ? .5 : t); if (pl[2] > 0) { const [x, y] = P(pl); c.fillStyle = txt; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
-      for (const [p, n, dx, al] of [[a, A[2], 14, 'left'], [b, B[2], -14, 'right']]) {
+      for (const f of arcs) { const pl = f(still ? .5 : t); if (pl[2] < 0) continue; const [x, y] = P(pl); c.fillStyle = txt; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
+      for (const [p, n, dx, al] of [[a, A[2], 14, 'left'], [b, B[2], -14, 'right'], [us, C[2], -14, 'right']]) {
         const q = spin(p); if (q[2] < 0) continue; const [x, y] = P(q);
         c.fillStyle = hot; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
-        c.fillStyle = txt; c.font = '700 17px Archivo, Arial'; c.textAlign = al; c.fillText(n, x + dx, y + 6);
+        c.fillStyle = txt; c.font = '700 17px Archivo, Arial'; c.textAlign = al;
+        if (x + dx + c.measureText(n).width > w && al === 'left') { c.textAlign = 'right'; c.fillText(n, w - 2, y + 28); } else c.fillText(n, x + dx, y + 6);
       }
     };
     const tint = () => { ink = css('--muted'); hot = css('--signal'); txt = css('--text'); };
@@ -167,8 +190,9 @@
   /* ---- "Ask about me": keyword lookup over the facts on this site ---- */
   const KB = [
     ['who|introduce|yourself|abuzar|profile|about', 'Muhammad Abu Zar Qureshi is a software developer and IT manager in Lahore, Pakistan. He develops software remotely for Kiss Péter Pál E.V. in Hungary and manages IT at Siddiqia Rice Mills.', 'about.html', 'About'],
-    ['where|located|location|live|lives|based|city|country|lahore|pakistan|timezone', 'He is based in Lahore, Pakistan, and works remotely with a team in Hungary.', 'about.html', 'About'],
+    ['where|located|location|live|lives|based|city|country|lahore|pakistan|timezone', 'He is based in Lahore, Pakistan, and works remotely with Hungary and the USA.', 'about.html', 'About'],
     ['hungary|hungarian|kiss|peter|law|legal|remote|remotely', 'Since July 2026 he has worked remotely for Kiss Péter Pál E.V.: software architecture, backend logic, API integration, and AI work related to Hungarian law.', 'experience.html', 'Experience'],
+    ['usa|us|america|american|states', 'Besides his work for a Hungarian company, he also works remotely with the USA from Lahore.', 'about.html', 'About'],
     ['siddiqia|rice|mill|mills|erp|microsoft|365|workspace|server|servers|network|networks|admin|it', 'As IT Manager at Siddiqia Rice Mills he looks after the ERP and databases, networks and servers, user access, Microsoft 365, Google Workspace and AI automation.', 'experience.html', 'Experience'],
     ['experience|career|job|jobs|worked|work|years|history|previous|before|iget|roles|role|employer', 'Current roles: Software Developer at Kiss Péter Pál E.V. (since Jul 2026) and IT Manager at Siddiqia Rice Mills (since Mar 2026). Before that he was Head of IT, R&D Engineer and Operations Manager at IGET Solutions, Apr 2023 to Feb 2026.', 'experience.html', 'Experience'],
     ['certificate|certificates|certification|certifications|certified|credential|credentials|iso|27001|auditor|coursera', 'He has 15 certificates, including ISO/IEC 27001:2022 Lead Auditor (Mastermind Assurance), Google Cybersecurity, and Machine Learning with Python (freeCodeCamp).', 'certificates.html', 'Certificates'],
