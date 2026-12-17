@@ -61,10 +61,10 @@ EDUCATION = [
 # title, issuer, date, verification link, image in assets/img/certs, image is a logo, alt text
 FEATURED = [
     ("ISO/IEC 27001:2022 Lead Auditor", "Mastermind Assurance", "Dec 2025, valid to Dec 2028", "https://learn.mastermindassurance.com/certificates/vi8i5mjgpv", "iso27001", False, "ISO/IEC 27001:2022 Lead Auditor certificate"),
-    ("Google Cybersecurity", "Google, on Coursera", "Aug 2025", "https://www.coursera.org/account/accomplishments/professional-cert/certificate/BU0ZWHFURKJ6", "google", True, "Google logo"),
+    ("Google Cybersecurity", "Google, on Coursera", "Aug 2025", "https://www.coursera.org/verify/professional-cert/BU0ZWHFURKJ6", "google-cybersecurity", False, "Google Cybersecurity professional certificate"),
     ("Certified Ethical Hacking (v12)", "LearnKartS, on Coursera", "Jun 2025", "https://www.coursera.org/verify/specialization/WEV4ZIASSDPL", "learnkarts", False, "Certified Ethical Hacking (v12) specialization certificate"),
-    ("Machine Learning with Python", "freeCodeCamp", "Feb 2025", "https://www.freecodecamp.org/certification/fcc133372dd-bf77-4428-8f12-bc583ec22179/machine-learning-with-python-v7", "freecodecamp", True, "freeCodeCamp logo"),
-    ("Introduction to Drones", "Alison", "Apr 2025", "https://alison.com/certification/check/382b885de9", "alison", True, "Alison logo"),
+    ("Machine Learning with Python", "freeCodeCamp", "Feb 2025", "https://www.freecodecamp.org/certification/fcc133372dd-bf77-4428-8f12-bc583ec22179/machine-learning-with-python-v7", "freecodecamp-ml", False, "freeCodeCamp Machine Learning with Python certificate"),
+    ("Introduction to Drones", "Alison", "Apr 2025", "https://alison.com/certification/check/382b885de9", "alison-drones", False, "Alison Introduction to Drones certificate"),
 ]
 MORE_CERTS = [
     ("Certified Ethical Hacking (CEH)", "eHunar, Mar 2025", "ehunar"), ("Ethical Hacking Essentials", "EC-Council, Jun 2024", "eccouncil"),

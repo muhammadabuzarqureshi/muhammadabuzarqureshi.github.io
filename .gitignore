@@ -2,3 +2,5 @@ __pycache__/
 # Original CV files stay private: they contain a phone number and email.
 /*.pdf
 /*.docx
+# Original certificates. The site uses smaller copies in assets/img/certs.
+/*.png

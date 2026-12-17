@@ -119,7 +119,7 @@ window.FACTS = {
   [
    "Google Cybersecurity",
    "Google, on Coursera",
-   "https://www.coursera.org/account/accomplishments/professional-cert/certificate/BU0ZWHFURKJ6"
+   "https://www.coursera.org/verify/professional-cert/BU0ZWHFURKJ6"
   ],
   [
    "Certified Ethical Hacking (v12)",
