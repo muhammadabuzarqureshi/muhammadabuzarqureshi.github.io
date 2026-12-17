@@ -8,11 +8,9 @@ a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid #b83a
 main{max-width:860px;margin:0 auto 48px;background:#fff;padding:clamp(26px,6vw,64px)}
 h1{font-size:clamp(2rem,5vw,2.9rem);font-weight:860;font-stretch:108%;letter-spacing:-.03em;line-height:1}
 .r{font-size:1.15rem;font-weight:650;color:#b83a08;margin:8px 0}
-.c,.o,.d{color:#55524b}
+.c,.o{color:#55524b}
 h2{font-size:1.2rem;font-weight:800;border-top:2px solid #161616;padding-top:9px;margin:28px 0 12px;break-after:avoid}
 ul{padding-left:20px}
-.j{display:grid;grid-template-columns:1fr auto;gap:0 20px;margin-bottom:14px;break-inside:avoid}
-.j>*{grid-column:1/-1}.j h3{grid-column:1;font-size:1.04rem;font-weight:720}.j .d{grid-column:2;grid-row:1}
-@media(max-width:560px){.j .d{grid-column:1;grid-row:auto}}
+.j{margin-bottom:14px;break-inside:avoid}.j h3{font-size:1.04rem;font-weight:720}.j .o b{font-weight:620;color:#161616}
 @page{size:A4;margin:14mm 15mm}
 @media print{body{background:#fff;font-size:10pt;line-height:1.4}.bar{display:none}main{padding:0;margin:0;max-width:none}h1{font-size:23pt}h2{margin:13pt 0 6pt}.j{margin-bottom:7pt}}

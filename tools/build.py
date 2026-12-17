@@ -1,24 +1,31 @@
 """Builds every page from tools/content.py. Run: python tools/build.py
 Standard library only. Output goes to the repository root."""
-import datetime, hashlib, html, json, pathlib, re
+import datetime, hashlib, json, os, pathlib, re
 from content import *
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TODAY = datetime.date.today()
+# BUILD_DATE lets the automated check rebuild the pages exactly as they were committed.
+TODAY = datetime.date.fromisoformat(os.environ.get("BUILD_DATE") or str(datetime.date.today()))
+
+MORE_CERTS = [c for c in MORE_CERTS if len(c) < 4 or str(TODAY) < c[3]]
+CERT_COUNT = len(FEATURED) + len(MORE_CERTS)
+CERT_WORD = {13: "Thirteen", 14: "Fourteen", 15: "Fifteen", 16: "Sixteen", 17: "Seventeen", 18: "Eighteen"}.get(CERT_COUNT, str(CERT_COUNT))
+CASE_OF = {c["name"]: k for k, c in CASES.items()}
 
 
 def save(path, text):
+    (ROOT / path).parent.mkdir(exist_ok=True)
     (ROOT / path).write_text(text, encoding="utf-8", newline="\n")
 
 
 PDF = "/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf"
 # What the shell can print, taken from content.py
 save("assets/facts.js", "window.FACTS = " + json.dumps({
-    "man": MAN, "projects": [[n, s, f"{GH}/{r}"] for n, _, _, s, r in PROJECTS], "jobs": [[t, o, d] for t, o, d, *_ in JOBS],
+    "man": MAN, "projects": [[n, s, f"/projects/{CASE_OF[n]}.html" if n in CASE_OF else f"{GH}/{r}", d] for n, _, d, s, r in PROJECTS], "jobs": [[t, o, d] for t, o, d, *_ in JOBS],
     "skills": [[g, ", ".join(t for _, t in items)] for g, items in STACK], "certs": [[t, i, l] for t, i, _, l, *_ in FEATURED],
-    "education": EDUCATION, "email": EMAIL, "linkedin": LI, "github": GH, "pdf": PDF}, ensure_ascii=False, indent=1) + ";\n")
+    "education": EDUCATION, "email": EMAIL, "linkedin": LI, "github": GH, "pdf": PDF, "certCount": CERT_COUNT, "availability": AVAILABILITY}, ensure_ascii=False, indent=1) + ";\n")
 # Changes with the files, so browsers never mix old styles with new pages.
-VER = hashlib.sha1((ROOT / "assets/site.css").read_bytes() + (ROOT / "assets/site.js").read_bytes() + (ROOT / "assets/facts.js").read_bytes()).hexdigest()[:8]
+VER = hashlib.sha1((ROOT / "assets/site.css").read_bytes() + (ROOT / "assets/site.js").read_bytes() + (ROOT / "assets/facts.js").read_bytes() + (ROOT / "assets/theme.js").read_bytes()).hexdigest()[:8]
 
 
 # ---------------------------------------------------------------- drawings
@@ -43,7 +50,20 @@ def line(d):
 TICKS = "".join(f'<path d="M50 4v{8 if a % 30 == 0 else 5}" transform="rotate({a} 50 50)"/>' for a in (-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60))
 INSTRUMENT = f'''<svg class="ai" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#17181a"/><circle cx="50" cy="50" r="48.8" fill="none" stroke="#3a3c3f" stroke-width="1.4"/><defs><clipPath id="ai"><circle cx="50" cy="50" r="36"/></clipPath></defs><g clip-path="url(#ai)"><g class="ball"><path fill="#8fb4d9" d="M-50-50h200V50H-50z"/><path fill="#ff5a1f" d="M-50 50h200v100H-50z"/><g stroke="#fff" stroke-width="1.3"><path d="M-50 50h200" stroke-width="1.8"/><path d="M41 41h18M36 32h28M41 59h18M36 68h28"/></g></g></g><g stroke="#f4f2ed" stroke-width="1.5">{TICKS}</g><path d="M22 50h17l5 5M78 50H61l-5 5" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="2.6" fill="#111"/></svg>'''
 
-RADAR = '<svg class="art" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#101214" d="M0 0h900v900H0z"/><g fill="none" stroke="#3b4044" stroke-width="2"><circle cx="450" cy="350" r="90"/><circle cx="450" cy="350" r="180"/><circle cx="450" cy="350" r="270"/><circle cx="450" cy="350" r="360"/><path d="M450-10v720M90 350h720"/></g><path d="M450 350 705 95A360 360 0 0 0 450-10z" fill="#ff5a1f" opacity=".22"/><path d="M450 350 705 95" stroke="#ff5a1f" stroke-width="5"/><g fill="#8fb4d9"><circle cx="330" cy="250" r="13"/><circle cx="365" cy="470" r="13"/><circle cx="585" cy="430" r="13"/><circle cx="240" cy="400" r="13"/></g><path d="M545 175h44v44h-44z" fill="none" stroke="#ff5a1f" stroke-width="6"/><path fill="#ff5a1f" d="M558 188h18v18h-18z"/></svg>'
+def envelopes():
+    """NullPath: one short message leaves as four envelopes of the same size."""
+    out = ""
+    for i in range(4):
+        y, real = 92 + i * 140, i == 2
+        edge, fill, ink, soft = ("#ff5a1f", "#ff5a1f", "#120803", "#120803") if real else ("#4a5055", "#1b1e21", "#d9d6ce", "#a6a49d")
+        dash = ' stroke-width="5"' if real else ' stroke-width="3" stroke-dasharray="4 10"'
+        out += (f'<path d="M430 360C520 360 520 {y + 58} 610 {y + 58}" fill="none" stroke="{edge}"{dash}/>'
+                f'<rect x="612" y="{y}" width="520" height="116" rx="12" fill="{fill}" stroke="{edge}" stroke-width="3"/>'
+                f'<text x="642" y="{y + 70}" font-size="34" font-weight="760" fill="{ink}">1,024 bytes</text>'
+                f'<text x="1102" y="{y + 70}" font-size="30" font-weight="560" text-anchor="end" fill="{soft}">{"real" if real else "decoy"}</text>')
+    return ('<svg class="art" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#0d0f11" d="M0 0h1280v720H0z"/><g font-family="Archivo,Arial,sans-serif">'
+            '<rect x="150" y="290" width="280" height="140" rx="12" fill="#1b1e21" stroke="#8fb4d9" stroke-width="3"/><text x="290" y="354" font-size="36" font-weight="760" text-anchor="middle" fill="#f4f2ed">Hi Bob</text><text x="290" y="398" font-size="28" text-anchor="middle" fill="#8fb4d9">6 bytes</text>'
+            + out + "</g></svg>")
 
 
 def portrait(extra=""):
@@ -64,17 +84,26 @@ PERSON = {
 }
 
 
-def page(path, title, desc, body, ld=None, index=True):
+def page(path, title, desc, body, ld=None, index=True, shell=True):
     here = "/" if path == "index.html" else "/" + path
-    nav = "".join(f'<a href="{h}"' + (' aria-current="page"' if h == here else "") + f">{t}</a>" for h, t in NAV)
+    current = lambda h: "page" if h == here else "true" if h == "/projects.html" and path.startswith("projects/") else ""
+    nav = "".join(f'<a href="{h}"' + (f' aria-current="{current(h)}"' if current(h) else "") + f">{t}</a>" for h, t in NAV)
     links = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)
     ldjson = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n' if ld else ""
     robots = f'<link rel="canonical" href="{SITE}{here}">' if index else '<meta name="robots" content="noindex">'
+    ask = '<button class="ico ask" id="ask" type="button" aria-expanded="false" aria-controls="panel" aria-label="Ask about me">&gt;_<span>Ask about me</span></button>\n' if shell else ""
+    panel = f'''<section id="panel" class="term" aria-label="Shell: ask about me" hidden>
+<div class="tbar"><span>guest@abuzar: ~</span><button type="button" aria-label="Close">{line("M6 6l12 12M18 6 6 18")}</button></div>
+<div class="tout" role="log" tabindex="0" aria-label="Output"><div>Type <b>help</b> for commands, or ask a question in plain English.</div></div>
+{shell_input("panel", ("help", "projects", "experience", "contact"))}
+</section>
+''' if shell else ""
     save(path, f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -90,7 +119,7 @@ def page(path, title, desc, body, ld=None, index=True):
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/theme.js"></script>
+<script src="/assets/theme.js?v={VER}"></script>
 <link rel="stylesheet" href="/assets/site.css?v={VER}">
 <script src="/assets/facts.js?v={VER}" defer></script>
 <script src="/assets/site.js?v={VER}" defer></script>
@@ -101,8 +130,8 @@ def page(path, title, desc, body, ld=None, index=True):
 <a class="mark" href="/">{mark("m1")}<span>Abu Zar</span></a>
 <nav class="pill" id="nav" aria-label="Main">{nav}</nav>
 <div class="tools">
-<button class="ico" id="theme" type="button" aria-label="Switch between dark and light theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
-<button class="ico burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">{line("M4 8h16M9 16h11")}</button>
+{ask}<button class="ico" id="theme" type="button" aria-label="Switch between dark and light theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
+<button class="ico burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">{line("M4 8h16M9 16h11")}{line("M6 6l12 12M18 6 6 18")}</button>
 </div>
 </header>
 <main id="main">
@@ -116,13 +145,7 @@ def page(path, title, desc, body, ld=None, index=True):
 </div>
 <svg class="big" viewBox="0 0 1000 178" aria-hidden="true"><text x="500" y="166" text-anchor="middle" font-size="214" textLength="985" lengthAdjust="spacingAndGlyphs">QURESHI</text></svg>
 </footer>
-<button id="ask" type="button" aria-expanded="false" aria-controls="panel">&gt;_ Ask<span>&nbsp;about me</span></button>
-<section id="panel" class="term" aria-label="Shell: ask about Abu Zar" hidden>
-<div class="tbar"><span>guest@abuzar: ~</span><button type="button" aria-label="Close">{line("M6 6l12 12M18 6 6 18")}</button></div>
-<div class="tout" role="log" tabindex="0" aria-label="Output"><div>Type <b>help</b> for commands, or ask a question in plain English.</div></div>
-{shell_input("panel", ("help", "projects", "experience", "contact"))}
-</section>
-</body>
+{panel}</body>
 </html>
 ''')
 
@@ -140,12 +163,33 @@ def section(inner, first=False):
     return f'<section class="sec{" tight" if first else ""}"><div class="in">{inner}</div></section>'
 
 
+def shot(img, alt, extra=""):
+    return f'<img src="/assets/img/{img}.webp" alt="{alt}" width="1280" height="720"{extra}>' if img else envelopes()
+
+
+def media(name, art):
+    """A picture that turns into the project's video when clicked. Without JavaScript it is a link to the video."""
+    if name not in VIDEOS:
+        return art
+    file, secs = VIDEOS[name]
+    return (f'<div class="media">{art}<a class="play" href="/assets/video/{file}.mp4" data-name="{name}">'
+            f'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Watch<i class="vh"> the {name} video, no sound,</i> <small>0:{secs}</small></span></a></div>')
+
+
+def figure(img, alt, caption, extra="", video=""):
+    art = media(video, shot(img, alt, extra) if img else f'<div role="img" aria-label="{alt}">{envelopes()}</div>')
+    return f'<figure class="fig">{art}<figcaption>{caption}</figcaption></figure>'
+
+
 def panels():
     out = ""
     for i, (name, img, text, stack, repo) in enumerate(PROJECTS):
-        art = f'<img class="art" src="/assets/img/{img}.webp" alt="" width="900" height="900" loading="lazy">' if img else RADAR
-        out += (f'<article class="pj{" on" if i == 0 else ""}">{art}<button class="open" type="button" aria-label="Show {name}"><span>{name}</span></button>'
-                f'<div class="info"><h3>{name}</h3><p>{text}</p><p class="stack">{stack}</p><a href="{GH}/{repo}" rel="noopener">View {name} on GitHub</a></div></article>')
+        links = f'<a href="{GH}/{repo}" rel="noopener">View {name} on GitHub</a>'
+        if name in CASE_OF:
+            links = f'<a href="/projects/{CASE_OF[name]}.html">How {name} works</a><a href="{GH}/{repo}" rel="noopener" aria-label="Code for {name} on GitHub">Code</a>'
+        art = shot(img, "", ' class="art" loading="lazy"')
+        out += (f'<article class="pj{" on" if i == 0 else ""}">{media(name, art)}<button class="open" type="button" aria-label="Show {name} and play its video"><span>{name}</span></button>'
+                f'<div class="info"><h3>{name}</h3><p>{text}</p><p class="stack">{stack}</p><div class="go2">{links}</div></div></article>')
     return f'<div class="panels">{out}</div>'
 
 
@@ -158,14 +202,15 @@ def rows(items):
 
 
 # ---------------------------------------------------------------- home
+available = f'<p class="avail">{AVAILABILITY}</p>' if AVAILABILITY else ""
 tabs = "".join(f'<button role="tab" type="button" id="t{i}" aria-controls="c{i}">{n}</button>' for i, (n, _) in enumerate(STACK))
 deck = "".join(f'<section class="card" role="tabpanel" id="c{i}" aria-labelledby="t{i}"><h3>{n}</h3>{chips(items)}</section>' for i, (n, items) in enumerate(STACK))
 page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a software developer and IT manager in Lahore, Pakistan, building backend systems and AI tools for a team in Hungary.", f'''
 <section class="hero home"><canvas aria-hidden="true"></canvas><div class="in">
 <div><p class="hello">Hello, I'm</p><h1 class="display"><span>Muhammad </span><span>Abu Zar </span><span><em class="hi">Qureshi</em></span></h1>
-<p class="role"><b data-roles="{html.escape(json.dumps(ROLES))}">{ROLES[0]}</b></p>
-<p class="lead">I build backend systems and AI tools, including software for Hungarian law, and I run the IT at Siddiqia Rice Mills in Lahore.</p>
-<div class="btns"><a class="btn go" href="/projects.html">View projects</a><a class="btn" href="/contact.html">Get in touch</a><a class="btn" href="/cv.html">CV</a></div></div>
+<p class="role">{ROLE}</p>
+<p class="lead">I build backend systems and AI tools, including software for Hungarian law, with a background in security and IT management.</p>
+{available}<div class="btns"><a class="btn go" href="/projects.html">View projects</a><a class="btn" href="/contact.html">Get in touch</a><a class="btn" href="/cv.html">CV</a></div></div>
 <div class="shot">{portrait(' fetchpriority="high"')}{INSTRUMENT}<span class="place">Lahore, Pakistan</span></div>
 </div></section>
 ''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Five open-source projects, from security tools in Rust to AI assistants.</p>{panels()}') + '''
@@ -182,23 +227,63 @@ page("projects.html", f"Projects | {NAME}", f"Open-source projects by {NAME}: IF
      + section(f'<h2>Work for <em class="hi">companies</em></h2><p class="lead">This code is private, so here is what each job covers.</p>{rows(COMPANY_WORK)}', True)
      + section(f'<h2>Private <em class="hi">automation</em></h2>{rows(PRIVATE_WORK)}', True))
 
+# ---------------------------------------------------------------- one page per main project
+def prose(items):
+    return "".join(f"<p>{p}</p>" for p in items)
+
+
+def table(head, body):
+    return ('<table class="tbl"><thead><tr>' + "".join(f'<th scope="col">{h}</th>' for h in head) + "</tr></thead><tbody>"
+            + "".join(f'<tr><th scope="row">{r[0]}</th>' + "".join(f"<td>{x}</td>" for x in r[1:]) + "</tr>" for r in body) + "</tbody></table>")
+
+
+for i, (key, c) in enumerate(CASES.items()):
+    name, repo, url = c["name"], next(r for n, *_, r in PROJECTS if n == c["name"]), f"/projects/{key}.html"
+    nxt = list(CASES)[(i + 1) % len(CASES)]
+    facts = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in c["facts"])
+    steps = "".join(f"<li>{s}</li>" for s in c["steps"])
+    limits = "".join(f"<li>{s}</li>" for s in c["limits"])
+    proof = prose(c["result"]) + (table(*c["table"]) if "table" in c else "") + (figure(*c["after"], ' loading="lazy"') if "after" in c else "")
+    page(f"projects/{key}.html", f"{name} | {NAME}", f'{name}, a project by {NAME}. {c["lead"]}',
+         hero(name, c["lead"], f'<div class="btns"><a class="btn go" href="{GH}/{repo}" rel="noopener">View the code</a><a class="btn" href="/projects.html">All projects</a></div>')
+         + section(figure(*c["figure"], ' fetchpriority="high"', name) + f'<dl class="facts">{facts}</dl>', True)
+         + section(f'''<div class="case"><h2>The <em class="hi">problem</em></h2><div><p>{c["problem"]}</p></div>
+<h2>How it <em class="hi">works</em></h2><ol class="steps">{steps}</ol>
+<h2>How it's <em class="hi">tested</em></h2><div>{proof}</div>
+<h2>What it <em class="hi">can't do</em></h2><ul class="dots">{limits}</ul></div>
+<div class="btns"><a class="btn" href="/projects/{nxt}.html">Next: {CASES[nxt]["name"]}</a></div>''', True),
+         ld={"@context": "https://schema.org", "@graph": [
+             {"@type": "SoftwareSourceCode", "name": name, "description": c["lead"], "url": SITE + url, "codeRepository": f"{GH}/{repo}", "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME}},
+             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": SITE + "/projects.html"}, {"@type": "ListItem", "position": 2, "name": name, "item": SITE + url}]}]})
+
 # ---------------------------------------------------------------- certificates
-fan = "".join(f'<article class="cert"><div class="pic{" logo" if lg else ""}"><img src="/assets/img/certs/{im}.webp" alt="{al}"></div><div class="tx"><h3>{t}</h3><p>{i}</p><p>{d}</p><a href="{l}" rel="noopener" aria-label="Verify certificate: {t}">Verify certificate</a></div></article>' for t, i, d, l, im, lg, al in (FEATURED[k] for k in (3, 1, 0, 2, 4)))  # ISO 27001 in the middle
-more = "".join(f'<li><img src="/assets/img/certs/{im}.webp" alt="" width="46" height="46" loading="lazy"><div><b>{t}</b><span>{d}</span></div></li>' for t, d, im in MORE_CERTS)
+CERT_SIZE = {"freecodecamp-ml": (760, 510), "google-cybersecurity": (760, 587), "iso27001": (491, 347), "learnkarts": (484, 374), "alison-drones": (760, 537)}
+
+
+def cert_img(im, alt):
+    w, h = CERT_SIZE[im]
+    return f'<img src="/assets/img/certs/{im}.webp" alt="{alt}" width="{w}" height="{h}" decoding="async">'
+
+
+fan = "".join(f'<article class="cert"><div class="pic{" logo" if lg else ""}">{cert_img(im, al)}</div><div class="tx"><h3>{t}</h3><p>{i}</p><p>{d}</p><a href="{l}" rel="noopener" aria-label="Verify certificate: {t}">Verify certificate</a></div></article>' for t, i, d, l, im, lg, al in (FEATURED[k] for k in (3, 1, 0, 2, 4)))  # ISO 27001 in the middle
+more = "".join(f'<li><img src="/assets/img/certs/{im}.webp" alt="" width="46" height="46" loading="lazy"><div><b>{t}</b><span>{d}</span></div></li>' for t, d, im, *_ in MORE_CERTS)
 page("certificates.html", f"Certificates | {NAME}", f"Certificates held by {NAME}, including ISO/IEC 27001:2022 Lead Auditor, Google Cybersecurity and Machine Learning with Python, with links to verify them.",
-     hero('My <em class="hi">certificates</em>', "Fifteen certificates in security, programming and management. These five link straight to the issuer, so you can check them.") + f'''
-<section aria-label="Certificates you can verify"><div class="fan" tabindex="0" role="group" aria-label="Certificates, scroll sideways">{fan}</div>
+     hero('My <em class="hi">certificates</em>', f"{CERT_WORD} certificates in security, programming and management. These five link straight to the issuer, so you can check them.") + f'''
+<section aria-labelledby="verify"><h2 class="vh" id="verify">Certificates you can verify</h2><div class="fan" tabindex="0" role="group" aria-label="Certificates, scroll sideways">{fan}</div>
 <div class="arrows"><button class="ico" type="button" data-d="-1" aria-label="Previous certificate">{line("M15 5l-7 7 7 7")}</button><button class="ico" type="button" data-d="1" aria-label="Next certificate">{line("M9 5l7 7-7 7")}</button></div></section>
 ''' + section(f'<h2>Also <em class="hi">completed</em></h2><ul class="more">{more}</ul><div class="btns"><a class="btn" href="{CERTS_LI}" rel="noopener">See all on LinkedIn</a></div>'))
 
 # ---------------------------------------------------------------- experience
+NOW = (TODAY.year - 2022) * 12 + TODAY.month - 8  # the month after this one, counting from Oct 2022 = 1
 bars = ""
 for t, _, _, s, e, now, _ in JOBS:
     if s is None:
         continue
+    e = e or NOW
     inside = e - s > 20
     bars += f'<li class="{"now" if now else ""}">' + ("" if inside else f'<b style="grid-column:1/{s}">{t}</b>') + f'<span style="grid-column:{s}/{e}">{t if inside else ""}</span></li>'
-logbook = f'''<div class="log" aria-hidden="true"><ol>{bars}<li class="side"><span style="grid-column:1/52">Avionics engineering, The Superior University</span></li></ol><div class="years"><span style="grid-column:1/4">2022</span><span style="grid-column:4/16">2023</span><span style="grid-column:16/28">2024</span><span style="grid-column:28/40">2025</span><span style="grid-column:40/52">2026</span></div></div>'''
+years = "".join(f'<span style="grid-column:{max(1, (y - 2022) * 12 - 8)}/{min(NOW, (y - 2022) * 12 + 4)}">{y}</span>' for y in range(2022, TODAY.year + 1))
+logbook = f'''<div class="log" aria-hidden="true" style="--m:{NOW - 1}"><ol>{bars}<li class="side"><span style="grid-column:1/{NOW}">Avionics engineering, The Superior University</span></li></ol><div class="years">{years}</div></div>'''
 jobs = "".join(f'<article class="job{" now" if c else ""}" style="--i:{i}"><div><span class="when">{d}</span><h3>{t}</h3><p class="who">{o}</p></div><ul class="dots">{"".join(f"<li>{p}</li>" for p in pts)}</ul></article>' for i, (t, o, d, _, _, c, pts) in enumerate(JOBS))
 page("experience.html", f"Experience | {NAME}", f"Work experience of {NAME}: Software Developer for Kiss Péter Pál E.V. in Hungary, IT Manager at Siddiqia Rice Mills, and earlier roles at IGET Solutions and Zunair and Co.",
      hero('My <em class="hi">experience</em>', "From running operations to running IT, and now building software. Several of these roles overlapped.", logbook)
@@ -208,7 +293,7 @@ page("experience.html", f"Experience | {NAME}", f"Work experience of {NAME}: Sof
 # ---------------------------------------------------------------- skills
 page("skills.html", f"Skills | {NAME}", f"Skills of {NAME} and where he has used them: Python, Rust, Node.js, React, AI tools, ERP, networks and security.",
      hero('My <em class="hi">skills</em>', "What I work with, and where I've used it.")
-     + section(rows([(a, "", b) for a, b in USED]), True)
+     + section('<h2>Where I\'ve <em class="hi">used them</em></h2>' + rows([(a, "", b) for a, b in USED]), True)
      + section('<h2>Tools by <em class="hi">group</em></h2>' + "".join(f'<h3 class="grp">{n}</h3>{chips(i)}' for n, i in STACK) + '<div class="btns"><a class="btn go" href="/projects.html">View projects</a><a class="btn" href="/certificates.html">Certificates</a></div>', True))
 
 # ---------------------------------------------------------------- about
@@ -220,29 +305,29 @@ page("about.html", f"About {NAME}", f"About {NAME}, a software developer and IT 
 {shell_input("about", ("help", "projects", "experience", "skills", "contact", "cv"))}
 </div></div></section>
 ''' + section(f'<h2>Quick <em class="hi">answers</em></h2><div class="faq">{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}</div>', True),
-     ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "mainEntity": PERSON})
+     ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "mainEntity": PERSON}, shell=False)  # this page already has the shell
 
 # ---------------------------------------------------------------- contact and 404
 page("contact.html", f"Contact {NAME}", f"Contact {NAME}, software developer and IT manager in Lahore, Pakistan, by email or through LinkedIn and GitHub.",
-     hero('Let\'s <em class="hi">talk</em>', "About a project, a role, or something broken that needs fixing. Send an email or a LinkedIn message.") + f'''
+     hero('Let\'s <em class="hi">talk</em>', "About a project, a role, or something broken that needs fixing. Send an email or a LinkedIn message.", available) + f'''
 <section class="sec tight"><div class="in reach"><a class="go" href="mailto:{EMAIL}"><span>{EMAIL}</span><b>Email</b></a><a href="{LI}" rel="me noopener"><span>Send me a message</span><b>LinkedIn</b></a><a href="{GH}" rel="me noopener"><span>Read my code</span><b>GitHub</b></a></div></section>''')
 page("404.html", f"Page not found | {NAME}", "This page does not exist.", hero('Off <em class="hi">course</em>', "There is no page at this address.", '<div class="btns"><a class="btn go" href="/">Go to the home page</a></div>'), index=False)
 
 # ---------------------------------------------------------------- CV (standalone, made to print on A4)
-cv_jobs = "".join(f'<div class="j"><h3>{t}</h3><p class="d">{d}</p><p class="o">{o}</p><ul>{"".join(f"<li>{p}</li>" for p in pts)}</ul></div>' for t, o, d, _, _, _, pts in JOBS)
+cv_jobs = "".join(f'<div class="j"><h3>{t}</h3><p class="o">{o} | <b>{d}</b></p><ul>{"".join(f"<li>{p}</li>" for p in pts)}</ul></div>' for t, o, d, _, _, _, pts in JOBS)
 cv_projects = "".join(f'<div class="j"><h3><a href="{GH}/{r}">{n}</a></h3><p class="o">{s}</p><p>{d}</p></div>' for n, _, d, s, r in PROJECTS[:3])
 cv_projects += f'<p><strong>Also public:</strong> PackFocus-Bot and Achivex Search (JavaScript)</p>'
 cv_projects += "".join(f"<p><strong>{a}:</strong> {c}</p>" for a, _, c in (COMPANY_WORK[2], *PRIVATE_WORK))
-cv_edu = "".join(f'<div class="j"><h3>{a}</h3><p class="d">{c}</p><p class="o">{b}</p></div>' for a, b, c in EDUCATION)
-cv_certs = "".join(f'<li><a href="{l}">{t}</a>, {i}, {d}</li>' for t, i, d, l, *_ in FEATURED[:4]) + f'<li>Ethical Hacking Essentials, EC-Council, Jun 2024</li><li><a href="{CERTS_LI}">All 15 certificates on LinkedIn</a></li>'
-cv_skills = "".join(f"<p><strong>{n}:</strong> {', '.join(t for _, t in items)}</p>" for n, items in STACK)
+cv_edu = "".join(f'<div class="j"><h3>{a}</h3><p class="o">{b} | <b>{c}</b></p></div>' for a, b, c in EDUCATION)
+cv_certs = "".join(f'<li><a href="{l}">{t}</a>, {i}, {d}</li>' for t, i, d, l, *_ in FEATURED[:4]) + f'<li>Ethical Hacking Essentials, EC-Council, Jun 2024</li><li><a href="{CERTS_LI}">All {CERT_COUNT} certificates on LinkedIn</a></li>'
+cv_skills = "".join(f"<p><strong>{n}:</strong> {', '.join(t for _, t in items)}</p>" for n, items in STACK) + "<p><strong>{}:</strong> {}</p>".format(*CV_SKILLS)
 save("cv.html", f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CV | {NAME}</title><meta name="description" content="CV of {NAME}, software developer and IT manager in Lahore, Pakistan.">
 <link rel="canonical" href="{SITE}/cv.html"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="CV | {NAME}"><meta property="og:url" content="{SITE}/cv.html"><meta property="og:image" content="{SITE}/assets/img/share.jpg">
+<meta property="og:type" content="website"><meta property="og:title" content="CV | {NAME}"><meta property="og:description" content="CV of {NAME}, software developer and IT manager in Lahore, Pakistan."><meta property="og:url" content="{SITE}/cv.html"><meta property="og:image" content="{SITE}/assets/img/share.jpg">
 <link rel="stylesheet" href="/assets/cv.css"></head>
-<body><div class="bar"><a href="/">Back to the site</a><a class="go" href="/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf" download>Download PDF</a></div>
+<body><nav class="bar" aria-label="CV"><a href="/">Back to the site</a><a class="go" href="/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf" download>Download PDF</a></nav>
 <main><h1>{NAME}</h1><p class="r">Software Developer, IT Manager, Cybersecurity and AI Automation</p>
 <p class="c">Lahore, Pakistan &middot; <a href="mailto:{EMAIL}">{EMAIL}</a> &middot; <a href="{SITE}/">muhammadabuzarqureshi.github.io</a> &middot; <a href="{LI}">LinkedIn</a> &middot; <a href="{GH}">GitHub</a></p>
 <h2>Profile</h2><p>Software developer and IT manager with experience in backend and API integration, IT operations, user support, cybersecurity and AI automation. Currently working remotely with a Hungarian company on AI systems for Hungarian law, and supporting ERP, Microsoft 365, Google Workspace, networks and users as IT manager. I build reliable software, keep business systems running, automate repetitive work and support non-technical users clearly.</p>
@@ -256,11 +341,11 @@ save("cv.html", f'''<!DOCTYPE html>
 
 # ---------------------------------------------------------------- icon, sitemap, checks
 save("assets/favicon.svg", mark("f").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("currentColor", "#2a2c2e"))
-urls = [h for h, _ in NAV] + ["/cv.html"]
+urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + ["/cv.html"]
 save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 
 problems = []
-for f in ROOT.glob("*.html"):
+for f in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html")]:
     t = f.read_text(encoding="utf-8")
     if not t.rstrip().endswith("</html>"):
         problems.append(f"{f.name}: cut off, no closing </html>")

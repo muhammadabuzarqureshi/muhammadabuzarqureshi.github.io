@@ -33,27 +33,32 @@ window.FACTS = {
   [
    "IFF-Sentinel",
    "Rust, Python, Qwen2.5-Coder",
-   "https://github.com/muhammadabuzarqureshi/IFF-Sentinel"
+   "/projects/iff-sentinel.html",
+   "Tests login code by attacking it. It sends 14 hostile requests, such as replayed logins and tampered tokens, to a running app and reports which ones get through. An AI model on the same computer can explain each finding, so no code leaves the machine."
   ],
   [
    "NullPath",
    "Rust, C bindings",
-   "https://github.com/muhammadabuzarqureshi/NullPath"
+   "/projects/nullpath.html",
+   "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys. It has had no outside security review."
   ],
   [
    "Jarvis",
    "Python, React, Vite, Ollama",
-   "https://github.com/muhammadabuzarqureshi/jarvis-ai-system"
+   "/projects/jarvis.html",
+   "A personal AI assistant that runs AI models on your own computer. It switches between local models for code, reasoning and chat, and comes with a web interface and installers."
   ],
   [
    "PackFocus-Bot",
    "Node.js, Gemini, OpenRouter, Edge-TTS",
-   "https://github.com/muhammadabuzarqureshi/PackFocus-Bot"
+   "https://github.com/muhammadabuzarqureshi/PackFocus-Bot",
+   "A website chat assistant for custom packaging companies. It is told to stay on packaging topics, falls back to a second AI provider when the first fails, and can read its answers aloud."
   ],
   [
    "Achivex Search",
    "Node.js, Express, Cheerio, Ollama",
-   "https://github.com/muhammadabuzarqureshi/achivex-search-engine"
+   "https://github.com/muhammadabuzarqureshi/achivex-search-engine",
+   "A search engine with its own crawler and index. It ranks pages by term frequency, checks them for SEO problems, and includes an AI agent."
   ]
  ],
  "jobs": [
@@ -106,8 +111,8 @@ window.FACTS = {
    "Microsoft 365, Google Workspace, ERP systems, Linux, Docker, GitHub Actions, Git"
   ],
   [
-   "Support and security",
-   "IT helpdesk, Technical support, User access, Network faults, Server management, ISO/IEC 27001, ISMS, IT audit"
+   "Security and servers",
+   "ISO/IEC 27001, ISMS, IT audit, Security testing, Server management"
   ]
  ],
  "certs": [
@@ -123,7 +128,7 @@ window.FACTS = {
   ],
   [
    "Certified Ethical Hacking (v12)",
-   "LearnKartS, on Coursera",
+   "LearnKartS course, on Coursera",
    "https://www.coursera.org/verify/specialization/WEV4ZIASSDPL"
   ],
   [
@@ -147,5 +152,7 @@ window.FACTS = {
  "email": "abuzarq66@gmail.com",
  "linkedin": "https://www.linkedin.com/in/muhammad-abu-zar-qureshi",
  "github": "https://github.com/muhammadabuzarqureshi",
- "pdf": "/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf"
+ "pdf": "/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf",
+ "certCount": 15,
+ "availability": ""
 };

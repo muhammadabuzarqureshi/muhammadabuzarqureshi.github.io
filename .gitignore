@@ -4,3 +4,5 @@ __pycache__/
 /*.docx
 # Original certificates. The site uses smaller copies in assets/img/certs.
 /*.png
+node_modules/
+video/out/

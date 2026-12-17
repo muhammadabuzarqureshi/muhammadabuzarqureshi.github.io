@@ -9,30 +9,49 @@
   let onTheme = [];
   $('#theme').addEventListener('click', () => {
     const light = root.dataset.theme !== 'light';
-    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+    window.paintTheme(light);
     try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (e) {}
     onTheme.forEach(f => f());
   });
-  const top = $('.top'), burger = $('.burger');
-  const menu = open => { top.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); document.body.style.overflow = open ? 'hidden' : ''; };
+  const top = $('.top'), burger = $('.burger'), askBtn = $('#ask'), panel = $('#panel');
+  let show = () => {};
+  // While the menu is open, the page behind it can't be reached by keyboard or screen reader.
+  const menu = open => {
+    if (open === top.classList.contains('open')) return;
+    if (open && panel && !panel.hidden) show(false);
+    top.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    document.body.style.overflow = open ? 'hidden' : '';
+    $$('main, footer').forEach(e => { e.inert = open; });
+    if (open) $('#nav a').focus();
+  };
   burger.addEventListener('click', () => menu(!top.classList.contains('open')));
   matchMedia('(min-width:1001px)').addEventListener('change', e => e.matches && menu(false));
 
-  /* ---- run a canvas loop only while it is on screen ---- */
-  function animate(canvas, draw) {
-    let on = false, raf = 0, size = { w: 0, h: 0 };
+  /* ---- canvas: moves for a few seconds when it comes into view or is touched, then rests ---- */
+  function animate(canvas, draw, span) {
+    let seen = false, raf = 0, until = 0, last = 0, size = { w: 0, h: 0 };
     const ctx = canvas.getContext('2d');
     const fit = () => {
       const b = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
       const old = size; size = { w: b.width, h: b.height };
       canvas.width = b.width * d; canvas.height = b.height * d; ctx.setTransform(d, 0, 0, d, 0, 0);
       if (old.w !== size.w || !old.h) draw.init && draw.init(size);
-      draw(ctx, size);
+      draw(ctx, size, 0);
     };
-    const tick = () => { if (!on) return; draw(ctx, size); raf = requestAnimationFrame(tick); };
+    const tick = now => {
+      const dt = Math.max(0, Math.min(50, now - last)), left = until - now; last = now;
+      draw(ctx, size, dt / 16.7 * Math.max(0, Math.min(1, left / 900))); // slows down before it stops
+      raf = seen && left > 0 ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = ms => {
+      if (still || !seen) return;
+      until = Math.max(until, performance.now() + ms);
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    };
     new ResizeObserver(fit).observe(canvas);
-    new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); on = e.isIntersecting && !still; if (on) tick(); }).observe(canvas);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { draw.enter && draw.enter(); wake(span); } }).observe(canvas);
     onTheme.push(fit);
+    return { wake, redraw: () => draw(ctx, size, 0) };
   }
 
   /* ---- constellation behind page headings: follows the pointer, click for a burst ---- */
@@ -41,12 +60,12 @@
     let pts = [], ink = '', hot = '';
     const m = { x: -999, y: -999 }, R = (a, b) => a + Math.random() * (b - a);
     const mk = (x, y, s = .25, life = Infinity) => ({ x, y, vx: R(-s, s), vy: R(-s, s), life });
-    const draw = (c, { w, h }) => {
+    const draw = (c, { w, h }, k) => {
       c.clearRect(0, 0, w, h);
       pts = pts.filter(p => p.life > 0);
       for (const p of pts) {
-        p.life--; p.x += p.vx; p.y += p.vy;
-        if (p.life === Infinity) { if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; } else { p.vx *= .97; p.vy *= .97; }
+        p.life -= k; p.x += p.vx * k; p.y += p.vy * k;
+        if (p.life === Infinity) { if (p.x < 0 ? p.vx < 0 : p.x > w && p.vx > 0) p.vx *= -1; if (p.y < 0 ? p.vy < 0 : p.y > h && p.vy > 0) p.vy *= -1; } else { p.vx *= .97 ** k; p.vy *= .97 ** k; }
       }
       c.lineWidth = 1;
       for (let i = 0; i < pts.length; i++) {
@@ -65,12 +84,12 @@
     };
     draw.init = ({ w, h }) => { pts = Array.from({ length: Math.min(90, w * h / 13000 | 0) }, () => mk(R(0, w), R(0, h))); };
     const tint = () => { ink = css('--muted'); hot = css('--signal'); };
-    tint(); onTheme.push(tint); animate(field, draw);
+    tint(); onTheme.push(tint); const run = animate(field, draw, 4800);
     if (!still) {
       const at = e => { const b = field.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-      field.parentElement.addEventListener('pointermove', e => { [m.x, m.y] = at(e); });
-      field.parentElement.addEventListener('pointerleave', () => { m.x = m.y = -999; });
-      field.parentElement.addEventListener('click', e => { const [x, y] = at(e); if (pts.length < 180) for (let i = 0; i < 18; i++) pts.push(mk(x, y, 4, R(90, 150))); });
+      field.parentElement.addEventListener('pointermove', e => { [m.x, m.y] = at(e); run.wake(1800); });
+      field.parentElement.addEventListener('pointerleave', () => { m.x = m.y = -999; run.wake(1000); });
+      field.parentElement.addEventListener('click', e => { const [x, y] = at(e); if (pts.length < 180) for (let i = 0; i < 18; i++) pts.push(mk(x, y, 4, R(90, 150))); run.wake(4000); });
     }
   }
 
@@ -80,17 +99,6 @@
     const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
     ball.style.transform = `rotate(${(-x * 44).toFixed(1)}deg) translateY(${(y * 22).toFixed(1)}px)`;
   }, { passive: true });
-
-  /* ---- role line: one pass through the list, then rests on the first ---- */
-  const role = $('.role b');
-  if (role && !still) {
-    const list = JSON.parse(role.dataset.roles); let i = 0;
-    const next = () => {
-      i++; const word = list[i % list.length]; let n = 0;
-      const t = setInterval(() => { role.textContent = word.slice(0, ++n); if (n >= word.length) { clearInterval(t); if (i < list.length) setTimeout(next, 1900); } }, 38);
-    };
-    setTimeout(next, 2200);
-  }
 
   /* ---- tech deck ---- */
   const tabs = $$('.tabs [role=tab]'), cards = $$('.deck .card');
@@ -107,12 +115,38 @@
     pick(0);
   }
 
-  /* ---- project panels ---- */
+  /* ---- project videos: the picture becomes the video, one at a time, and comes back at the end ---- */
+  let playing = null;
+  const stop = refocus => {
+    if (!playing) return;
+    const { video, link } = playing; playing = null;
+    video.remove(); link.hidden = false; if (refocus) link.focus({ preventScroll: true });
+  };
+  const play = link => {
+    stop();
+    const video = document.createElement('video');
+    Object.assign(video, { src: link.href, controls: true, muted: true, playsInline: true, autoplay: true, tabIndex: 0 });
+    video.setAttribute('aria-label', link.dataset.name + ' video, no sound');
+    video.addEventListener('ended', () => { if (!document.fullscreenElement) stop(document.activeElement === video); });
+    video.addEventListener('error', () => stop(true));
+    link.after(video); link.hidden = true; playing = { video, link };
+    video.focus({ preventScroll: true });
+    video.play().catch(() => {}); // the controls are there if the browser refuses
+  };
+  $$('.play').forEach(a => a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); play(a);
+  }));
+
+  /* ---- project panels: hover opens one, a click also plays its video ---- */
   const pj = $$('.pj');
   pj.forEach(p => {
     const open = () => pj.forEach(q => q.classList.toggle('on', q === p));
-    p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(); });
-    $('.open', p).addEventListener('click', () => { open(); $('.info a', p).focus({ preventScroll: true }); });
+    p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !playing) open(); });
+    p.addEventListener('click', e => {
+      if (e.target.closest('a, video') || String(getSelection())) return;
+      open(); if (!$('video', p)) play($('.play', p));
+    });
   });
 
   /* ---- certificate fan ---- */
@@ -156,7 +190,7 @@
     const a = v(A[0], A[1]);
     const route = b => { const om = Math.acos(a[0] * b[0] + a[1] * b[1] + a[2] * b[2]); return k => { const p = Math.sin((1 - k) * om) / Math.sin(om), q = Math.sin(k * om) / Math.sin(om), up = 1 + Math.sin(k * Math.PI) * .14; return spin([0, 1, 2].map(i => (a[i] * p + b[i] * q) * up)); }; };
     const b = v(B[0], B[1]), us = v(C[0], C[1]), arcs = [route(b), route(us)];
-    const draw = (c, { w, h }) => {
+    const draw = (c, { w, h }, k) => {
       c.clearRect(0, 0, w, h);
       const r = Math.min(w, h) * .44, P = ([x, y]) => [w / 2 + x * r, h / 2 - y * r];
       const path = (fn, n) => { c.beginPath(); let pen = false; for (let i = 0; i <= n; i++) { const q = fn(i / n); if (q[2] < 0) { pen = false; continue; } const [x, y] = P(q); pen ? c.lineTo(x, y) : c.moveTo(x, y); pen = true; } c.stroke(); };
@@ -165,7 +199,7 @@
       for (let lo = 0; lo < 360; lo += 15) path(k => spin(v(-90 + k * 180, lo)), 36);
       c.globalAlpha = .8; c.beginPath(); c.arc(w / 2, h / 2, r, 0, 7); c.stroke();
       c.globalAlpha = 1; c.strokeStyle = hot; c.lineWidth = 2.5; arcs.forEach(f => path(f, 64));
-      if (!drag && !still) t = (t + .0035) % 1;
+      t = Math.min(1, t + .0042 * k);
       for (const f of arcs) { const pl = f(still ? .5 : t); if (pl[2] < 0) continue; const [x, y] = P(pl); c.fillStyle = txt; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
       for (const [p, n, dx, al] of [[a, A[2], 14, 'left'], [b, B[2], -14, 'right'], [us, C[2], -14, 'right']]) {
         const q = spin(p); if (q[2] < 0) continue; const [x, y] = P(q);
@@ -175,9 +209,10 @@
       }
     };
     const tint = () => { ink = css('--muted'); hot = css('--signal'); txt = css('--text'); };
-    tint(); onTheme.push(tint); animate(globe, draw);
+    draw.enter = () => { t = 0; };
+    tint(); onTheme.push(tint); const run = animate(globe, draw, 4900);
     globe.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; globe.setPointerCapture(e.pointerId); });
-    globe.addEventListener('pointermove', e => { if (!drag) return; ry += (e.clientX - drag[0]) * .006; rx = Math.max(-1.2, Math.min(1.2, rx + (e.clientY - drag[1]) * .006)); drag = [e.clientX, e.clientY]; });
+    globe.addEventListener('pointermove', e => { if (!drag) return; ry += (e.clientX - drag[0]) * .006; rx = Math.max(-1.2, Math.min(1.2, rx + (e.clientY - drag[1]) * .006)); drag = [e.clientX, e.clientY]; run.redraw(); });
     ['pointerup', 'pointercancel'].forEach(n => globe.addEventListener(n, () => { drag = null; }));
     const tm = () => $$('[data-tz]').forEach(d => { d.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: d.dataset.tz }).format(new Date()); });
     tm(); setInterval(tm, 10000);
@@ -189,29 +224,31 @@
 
   /* ---- "Ask about me": keyword lookup over the facts on this site ---- */
   const KB = [
-    ['who|introduce|yourself|abuzar|profile|about', 'Muhammad Abu Zar Qureshi is a software developer and IT manager in Lahore, Pakistan. He develops software remotely for Kiss Péter Pál E.V. in Hungary and manages IT at Siddiqia Rice Mills.', 'about.html', 'About'],
-    ['where|located|location|live|lives|based|city|country|lahore|pakistan|timezone', 'He is based in Lahore, Pakistan, and works remotely with Hungary and the USA.', 'about.html', 'About'],
-    ['hungary|hungarian|kiss|peter|law|legal|remote|remotely', 'Since July 2026 he has worked remotely for Kiss Péter Pál E.V.: software architecture, backend logic, API integration, and AI work related to Hungarian law.', 'experience.html', 'Experience'],
-    ['usa|us|america|american|states', 'Besides his work for a Hungarian company, he also works remotely with the USA from Lahore.', 'about.html', 'About'],
-    ['siddiqia|rice|mill|mills|erp|microsoft|365|workspace|server|servers|network|networks|admin|it', 'As IT Manager at Siddiqia Rice Mills he looks after the ERP and databases, networks and servers, user access, Microsoft 365, Google Workspace, user support and AI automation.', 'experience.html', 'Experience'],
-    ['experience|career|job|jobs|worked|work|years|history|previous|before|iget|roles|role|employer', 'Current roles: Software Developer at Kiss Péter Pál E.V. (since Jul 2026) and IT Manager at Siddiqia Rice Mills (since Mar 2026). Before that he was Head of IT, R&D Engineer and Operations Manager at IGET Solutions, Apr 2023 to Feb 2026, and in 2018 Construction Manager at Zunair and Co.', 'experience.html', 'Experience'],
-    ['certificate|certificates|certification|certifications|certified|credential|credentials|iso|27001|auditor|coursera', 'He has 15 certificates, including ISO/IEC 27001:2022 Lead Auditor (Mastermind Assurance), Google Cybersecurity, and Machine Learning with Python (freeCodeCamp).', 'certificates.html', 'Certificates'],
-    ['ceh|ethical|hacker|hacking|security|cybersecurity|pentest|penetration', 'His security training covers ISO/IEC 27001:2022 Lead Auditor, Google Cybersecurity, a Certified Ethical Hacking (v12) specialization from LearnKartS, and Ethical Hacking Essentials from EC-Council. He also built IFF-Sentinel, which tests login code for security holes.', 'certificates.html', 'Certificates'],
-    ['skill|skills|stack|technology|technologies|tools|languages|language|programming|python|rust|javascript|react|sql|docker|code|node|typescript', 'Languages: Python, Rust, JavaScript, TypeScript and SQL. He also works with FastAPI, Node.js, React, PostgreSQL, Docker, Linux, Microsoft 365 and Google Workspace.', 'skills.html', 'Skills'],
-    ['crm|dialer|youtube|fleet', 'His private work includes an enterprise CRM and Auto Dialer Pro for clients, dispatch and fleet software at IGET Solutions, and automated YouTube channels.', 'projects.html', 'Projects'],
-    ['project|projects|portfolio|built|build|github|repo|repos|nullpath|sentinel|jarvis|packfocus|achivex|open|source', 'Public projects: IFF-Sentinel and NullPath (Rust), Jarvis (Python), PackFocus-Bot and Achivex Search (JavaScript). All are on GitHub.', 'projects.html', 'Projects'],
-    ['contact|reach|email|mail|linkedin|hire|hiring|available|availability|freelance|message|phone|whatsapp|connect|talk', 'You can email him at ' + window.FACTS.email + ' or send a message on LinkedIn.', 'contact.html', 'Contact'],
-    ['education|study|studies|studying|student|university|degree|avionics|superior|aviation|pilot|college', 'He has been studying avionics engineering at The Superior University since October 2022.', 'about.html', 'About'],
-    ['ai|ml|automation|llm|machine|learning|artificial|intelligence|model|models|chatbot', 'He works on AI related to Hungarian law, automates routine business tasks, and has built AI projects such as Jarvis, an assistant that runs on local models.', 'projects.html', 'Projects'],
-    ['cv|resume|résumé|download|pdf', 'You can read his CV online or download it as a PDF.', 'cv.html', 'CV'],
-    ['hi|hello|hey|salam|assalam', 'Hello! Ask about his work, projects, certificates or skills.', 'projects.html', 'Projects']
+    ['who|introduce|yourself|abuzar|profile|about', "I'm a software developer and IT manager in Lahore, Pakistan. I develop software remotely for Kiss Péter Pál E.V. in Hungary and manage IT at Siddiqia Rice Mills.", 'about.html', 'About'],
+    ['where|located|location|live|lives|based|city|country|lahore|pakistan|timezone', "I'm based in Lahore, Pakistan, and work remotely with Hungary and the USA.", 'about.html', 'About'],
+    ['hungary|hungarian|kiss|peter|law|legal|remote|remotely', 'Since July 2026 I have worked remotely for Kiss Péter Pál E.V.: software architecture, backend logic, API integration, and AI work related to Hungarian law.', 'experience.html', 'Experience'],
+    ['usa|us|america|american|states', 'Besides my work for a Hungarian company, I also work remotely with the USA from Lahore.', 'about.html', 'About'],
+    ['siddiqia|rice|mill|mills|erp|microsoft|365|workspace|server|servers|network|networks|admin|it', 'As IT Manager at Siddiqia Rice Mills I look after the ERP and databases, networks and servers, user access, Microsoft 365, Google Workspace, user support and AI automation.', 'experience.html', 'Experience'],
+    ['experience|career|job|jobs|worked|work|years|history|previous|before|iget|roles|role|employer', 'Current roles: Software Developer at Kiss Péter Pál E.V. (since Jul 2026) and IT Manager at Siddiqia Rice Mills (since Mar 2026). Before that I was Head of IT, R&D Engineer and Operations Manager at IGET Solutions, Apr 2023 to Feb 2026, and in 2018 Construction Manager at Zunair and Co.', 'experience.html', 'Experience'],
+    ['certificate|certificates|certification|certifications|certified|credential|credentials|iso|27001|auditor|coursera', 'I have ' + window.FACTS.certCount + ' certificates, including ISO/IEC 27001:2022 Lead Auditor (Mastermind Assurance), Google Cybersecurity, and Machine Learning with Python (freeCodeCamp).', 'certificates.html', 'Certificates'],
+    ['ceh|ethical|hacker|hacking|security|cybersecurity|pentest|penetration', 'My security training covers ISO/IEC 27001:2022 Lead Auditor, Google Cybersecurity, a Certified Ethical Hacking (v12) specialization from LearnKartS, and Ethical Hacking Essentials from EC-Council. I also built IFF-Sentinel, which tests login code for security holes.', 'certificates.html', 'Certificates'],
+    ['skill|skills|stack|technology|technologies|tools|languages|language|programming|python|rust|javascript|react|sql|docker|code|node|typescript', 'Languages: Python, Rust, JavaScript, TypeScript and SQL. I also work with FastAPI, Node.js, React, PostgreSQL, Docker, Linux, Microsoft 365 and Google Workspace.', 'skills.html', 'Skills'],
+    ['crm|dialer|youtube|fleet', 'My private work includes an enterprise CRM and Auto Dialer Pro for clients, dispatch and fleet software at IGET Solutions, and automated YouTube channels.', 'projects.html', 'Projects'],
+    ['project|projects|portfolio|built|build|github|repo|repos|open|source', 'Public projects: IFF-Sentinel and NullPath (Rust), Jarvis (Python), PackFocus-Bot and Achivex Search (JavaScript). All are on GitHub.', 'projects.html', 'Projects'],
+    ...window.FACTS.projects.map(([n, s, u, d]) => [n.toLowerCase().replace(/[ -]/g, '|').replace(/\|(bot|search)$/, ''), d + ' Built with ' + s + '.', u, n, 3]),
+    ['hire|hiring|available|availability|freelance|open|work|opportunity|opportunities|recruiter|salary|rate|rates|price|cost', (window.FACTS.availability ? window.FACTS.availability + ' ' : '') + 'Email me at ' + window.FACTS.email + ' and tell me about the role or the project.', 'contact.html', 'Contact'],
+    ['contact|reach|email|mail|linkedin|message|phone|whatsapp|connect|talk', 'You can email me at ' + window.FACTS.email + ' or send me a message on LinkedIn.', 'contact.html', 'Contact'],
+    ['education|study|studies|studying|student|university|degree|avionics|superior|aviation|pilot|college', 'I have been studying avionics engineering at The Superior University since October 2022.', 'about.html', 'About'],
+    ['ai|ml|automation|llm|machine|learning|artificial|intelligence|model|models|chatbot', 'I work on AI related to Hungarian law, automate routine business tasks, and have built AI projects such as Jarvis, an assistant that runs on local models.', 'projects.html', 'Projects'],
+    ['cv|resume|résumé|download|pdf', 'You can read my CV online or download it as a PDF.', 'cv.html', 'CV'],
+    ['hi|hello|hey|salam|assalam', 'Hello! Ask about my work, projects, certificates or skills.', 'projects.html', 'Projects']
   ].map(([k, ...r]) => [new Set(k.split('|')), ...r]);
   const answer = q => {
     const words = q.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/);
     let best = null, top = 0;
     for (const e of KB) {
-      // generic words lose ties to specific ones
-      const s = words.reduce((n, w) => n + (e[0].has(w) ? (w === 'work' ? 1.5 : w === 'ceh' ? 3 : /^(who|about|abuzar|it|hi|hello|hey|where|open|before|based)$/.test(w) ? 1 : 2) : 0), 0);
+      // generic words lose ties to specific ones; a project's own name beats both
+      const s = words.reduce((n, w) => n + (e[0].has(w) ? e[4] || (w === 'work' ? 1.5 : w === 'ceh' ? 3 : /^(who|about|abuzar|it|hi|hello|hey|where|open|before|based)$/.test(w) ? 1 : 2) : 0), 0);
       if (s > top) { top = s; best = e; }
     }
     return best;
@@ -225,7 +262,7 @@
     projects: () => [...F.projects.map(([n, s, u]) => [link(n, u), '  ' + s]), '', ['More: ', link('projects page', PAGES.projects)]],
     experience: () => F.jobs.flatMap(([t, o, d]) => [[key(t)], '    ' + o, '    ' + d]),
     skills: () => F.skills.flatMap(([g, l]) => [[key(g)], '    ' + l]),
-    certificates: () => [...F.certs.map(([t, i, u]) => [link(t, u), '  ' + i]), '', ['All 15: ', link('certificates page', PAGES.certificates)]],
+    certificates: () => [...F.certs.map(([t, i, u]) => [link(t, u), '  ' + i]), '', ['All ' + F.certCount + ': ', link('certificates page', PAGES.certificates)]],
     education: () => F.education.flatMap(([a, b, c]) => [[key(a)], '    ' + b + (c ? ', ' + c : '')]),
     contact: () => [['Email     ', link(F.email, 'mailto:' + F.email)], ['LinkedIn  ', link('muhammad-abu-zar-qureshi', F.linkedin)], ['GitHub    ', link('muhammadabuzarqureshi', F.github)]],
     cv: () => [['Read it online: ', link('cv.html', PAGES.cv)], ['Download: ', link('CV as PDF', F.pdf)]]
@@ -246,7 +283,7 @@
       if (!d.textContent) d.textContent = '\u00a0';
       return d;
     };
-    const ask = q => { const hit = answer(q); return hit ? [hit[1], ['See ', link(hit[3], '/' + hit[2])]] : null; };
+    const ask = q => { const hit = answer(q); return hit ? [hit[1], ['See ', link(hit[3], /^(\/|https:)/.test(hit[2]) ? hit[2] : '/' + hit[2])]] : null; };
     const exec = raw => {
       const [cmd, ...args] = raw.trim().split(/\s+/), c = cmd.toLowerCase().replace(/[?!.,]+$/, ''), t = topic(args[0]);
       if (!args.length && TOPIC[c]) return TOPIC[c]();
@@ -288,10 +325,11 @@
   }
 
   const page = $('.bio .term'); if (page) shell(page);
-  const askBtn = $('#ask'), panel = $('#panel');
-  const show = on => { panel.hidden = !on; askBtn.setAttribute('aria-expanded', on); (on ? field_ : askBtn).focus(); };
-  const field_ = shell(panel, () => show(false));
-  askBtn.addEventListener('click', () => show(panel.hidden));
-  $('.tbar button', panel).addEventListener('click', () => show(false));
-  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!panel.hidden) show(false); else if (top.classList.contains('open')) { menu(false); burger.focus(); } });
+  if (panel) {
+    const field = shell(panel, () => show(false));
+    show = on => { panel.hidden = !on; askBtn.setAttribute('aria-expanded', on); (on ? field : askBtn).focus(); };
+    askBtn.addEventListener('click', () => { const on = panel.hidden; menu(false); show(on); });
+    $('.tbar button', panel).addEventListener('click', () => show(false));
+  }
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (panel && !panel.hidden) show(false); else if (top.classList.contains('open')) { menu(false); burger.focus(); } });
 })();
