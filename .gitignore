@@ -1,1 +1,4 @@
 __pycache__/
+# Original CV files stay private: they contain a phone number and email.
+/*.pdf
+/*.docx
