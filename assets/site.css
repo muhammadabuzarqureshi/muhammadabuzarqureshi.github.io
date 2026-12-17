@@ -164,7 +164,7 @@ html:not(.js) .tabs{display:none}
 @media(max-width:820px){.job{grid-template-columns:1fr}}
 
 .bio{display:grid;grid-template-columns:minmax(0,400px) 1fr;gap:clamp(32px,6vw,88px);align-items:center}
-.bio>img{border-radius:var(--r);border-bottom:4px solid var(--signal);width:100%;height:auto}.bio p+p{margin-top:16px}.bio h2{margin-bottom:22px}.bio p{max-width:60ch;font-size:1.12rem}
+.bio figure{margin:0}.bio figcaption{margin-top:14px;color:var(--muted)}.bio figcaption b{display:block;color:var(--text);font-size:1.12rem}.bio img{border-radius:var(--r);border-bottom:4px solid var(--signal);width:100%;height:auto}.bio p+p{margin-top:16px}.bio h2{margin-bottom:22px}.bio p{max-width:60ch;font-size:1.12rem}
 @media(max-width:820px){.bio{grid-template-columns:minmax(0,1fr)}}
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:20px 0;font-weight:680;font-size:1.15rem}details p{color:var(--muted);padding-bottom:22px;max-width:66ch}
 .faq{margin-top:28px;border-top:1px solid var(--line)}

@@ -89,7 +89,17 @@ PERSON = {
 }
 
 
-def page(path, title, desc, body, ld=None, index=True, shell=True):
+SHARE = ("/assets/img/share.jpg", 1200, 630, f"{NAME}, software developer, with a portrait at the controls of a light aircraft")
+FACE = (PHOTO, 460, 460, NAME)
+
+
+def previews(pics):
+    return "\n".join(f'<meta property="og:image" content="{SITE}{src}">\n<meta property="og:image:width" content="{w}">\n<meta property="og:image:height" content="{h}">\n<meta property="og:image:alt" content="{alt}">' for src, w, h, alt in pics)
+
+
+def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,), profile=False):
+    kind = ('<meta property="og:type" content="profile">\n<meta property="profile:first_name" content="Muhammad Abu Zar">\n<meta property="profile:last_name" content="Qureshi">'
+            if profile else '<meta property="og:type" content="website">')
     here = "/" if path == "index.html" else "/" + path
     current = lambda h: "page" if h == here else "true" if h == "/projects.html" and path.startswith("projects/") else ""
     nav = "".join(f'<a href="{h}"' + (f' aria-current="{current(h)}"' if current(h) else "") + f">{t}</a>" for h, t in NAV)
@@ -113,14 +123,14 @@ def page(path, title, desc, body, ld=None, index=True, shell=True):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {robots}
-<meta property="og:type" content="website">
+<meta name="author" content="{NAME}">
+{kind}
+<meta property="og:site_name" content="{NAME}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{SITE}{here}">
-<meta property="og:image" content="{SITE}/assets/img/share.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+{previews(pics)}
+<meta name="twitter:card" content="{"summary" if pics[0] is FACE else "summary_large_image"}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -225,7 +235,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 <dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div><div><dt>US East Coast</dt><dd data-tz="America/New_York">UTC-5</dd></div></dl></div>
 <canvas id="globe" role="img" aria-label="Globe showing routes from Lahore to Budapest and to the USA"></canvas></div></section>
 ''' + f'<section class="sec"><div class="in deckwrap"><div><h2>Tech <em class="hi">stack</em></h2><div class="tabs" role="tablist" aria-label="Technology groups">{tabs}</div><div class="btns"><a class="btn" href="/skills.html">Where I\'ve used them</a></div></div><div class="deck">{deck}</div></div></section>',
-     ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": {"@id": SITE + "/#person"}}, PERSON]})
+     ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": {"@id": SITE + "/#person"}}, PERSON]}, pics=(SHARE, FACE), profile=True)
 
 # ---------------------------------------------------------------- projects
 page("projects.html", f"Projects | {NAME}", f"Projects by {NAME}: Rosta, CyberSim, IFF-Sentinel, Service CRM, PackFocus-Bot, Jarvis, NullPath and Achivex Search, plus client and company work.",
@@ -301,7 +311,7 @@ page("experience.html", f"Experience | {NAME}", f"Work experience of {NAME}: Sof
      + section(f'<h2>My <em class="hi">education</em></h2>{rows([(a, b, c) for a, b, c in EDUCATION])}<div class="btns"><a class="btn go" href="/cv.html">View CV</a></div>', True))
 
 # ---------------------------------------------------------------- skills
-page("skills.html", f"Skills | {NAME}", f"Skills of {NAME} and where he has used them: Python, Rust, Node.js, React, AI tools, ERP, networks and security.",
+page("skills.html", f"Skills | {NAME}", f"Skills of {NAME}, with where each one was used: Python, Rust, Node.js, React, AI tools, ERP, networks and security.",
      hero('My <em class="hi">skills</em>', "What I work with, and where I've used it.")
      + section('<h2>Where I\'ve <em class="hi">used them</em></h2>' + rows([(a, "", b) for a, b in USED]), True)
      + section('<h2>Tools by <em class="hi">group</em></h2>' + "".join(f'<h3 class="grp">{n}</h3>{chips(i)}' for n, i in STACK) + '<div class="btns"><a class="btn go" href="/projects.html">View projects</a><a class="btn" href="/certificates.html">Certificates</a></div>', True))
@@ -309,13 +319,13 @@ page("skills.html", f"Skills | {NAME}", f"Skills of {NAME} and where he has used
 # ---------------------------------------------------------------- about
 page("about.html", f"About {NAME}", f"About {NAME}, a software developer and IT manager in Lahore, Pakistan, who studies avionics and works remotely with Hungary.",
      hero('About <em class="hi">me</em>', "Software, IT and aircraft electronics, all from Lahore.") + f'''
-<section class="sec tight"><div class="in bio">{portrait()}<div class="term">
+<section class="sec tight"><div class="in bio"><figure>{portrait()}<figcaption><b>{NAME}</b>Software developer and IT manager, Lahore</figcaption></figure><div class="term">
 <div class="tbar"><span>guest@abuzar: ~</span></div>
 <div class="tout" role="log" tabindex="0" aria-label="Output"><div class="cmd">man abuzar</div><dl>{"".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in MAN)}</dl></div>
 {shell_input("about", ("help", "projects", "experience", "skills", "contact", "cv"))}
 </div></div></section>
 ''' + section(f'<h2>Quick <em class="hi">answers</em></h2><div class="faq">{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}</div>', True),
-     ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": PERSON}, shell=False)  # this page already has the shell
+     ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": PERSON}, shell=False, pics=(FACE, SHARE), profile=True)  # this page already has the shell
 
 # ---------------------------------------------------------------- contact and 404
 page("contact.html", f"Contact {NAME}", f"Contact {NAME}, software developer and IT manager in Lahore, Pakistan, by email or through LinkedIn and GitHub.",
