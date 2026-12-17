@@ -216,19 +216,82 @@
     }
     return best;
   };
-  const ask = $('#ask'), panel = $('#panel'), log = $('.log2', panel), input = $('input', panel);
-  const show = on => { panel.hidden = !on; ask.setAttribute('aria-expanded', on); (on ? input : ask).focus(); };
-  const say = q => {
-    q = q.trim(); if (!q) return;
-    const u = document.createElement('p'); u.className = 'q'; u.textContent = q;
-    const r = document.createElement('p'); r.className = 'a'; const hit = answer(q);
-    if (hit) { r.textContent = hit[1] + ' '; const l = document.createElement('a'); l.href = '/' + hit[2]; l.textContent = 'See ' + hit[3]; r.append(l); }
-    else r.textContent = "That isn't covered on this site. Try asking about work, projects, certificates, skills or contact.";
-    log.append(u, r); log.scrollTop = log.scrollHeight;
+
+  /* ---- the shell: used on the About page and in the "Ask about me" panel ---- */
+  const F = window.FACTS, link = (t, href) => ({ t, href }), key = t => ({ t, key: 1 });
+  const PAGES = { home: '/', projects: '/projects.html', certificates: '/certificates.html', experience: '/experience.html', skills: '/skills.html', about: '/about.html', contact: '/contact.html', cv: '/cv.html' };
+  const TOPIC = {
+    about: () => F.man.flatMap(([h, t]) => [[key(h)], '    ' + t]),
+    projects: () => [...F.projects.map(([n, s, u]) => [link(n, u), '  ' + s]), '', ['More: ', link('projects page', PAGES.projects)]],
+    experience: () => F.jobs.flatMap(([t, o, d]) => [[key(t)], '    ' + o, '    ' + d]),
+    skills: () => F.skills.flatMap(([g, l]) => [[key(g)], '    ' + l]),
+    certificates: () => [...F.certs.map(([t, i, u]) => [link(t, u), '  ' + i]), '', ['All 15: ', link('certificates page', PAGES.certificates)]],
+    education: () => F.education.flatMap(([a, b, c]) => [[key(a)], '    ' + b + (c ? ', ' + c : '')]),
+    contact: () => [['LinkedIn  ', link('muhammad-abu-zar-qureshi', F.linkedin)], ['GitHub    ', link('muhammadabuzarqureshi', F.github)]],
+    cv: () => [['Read it online: ', link('cv.html', PAGES.cv)], ['Download: ', link('CV as PDF', F.pdf)]]
   };
-  ask.addEventListener('click', () => show(panel.hidden));
-  $('header button', panel).addEventListener('click', () => show(false));
-  $$('.sug button', panel).forEach(b => b.addEventListener('click', () => say(b.textContent)));
-  $('form', panel).addEventListener('submit', e => { e.preventDefault(); say(input.value); input.value = ''; });
+  const FILES = { 'about.txt': 'about', 'projects/': 'projects', 'experience.txt': 'experience', 'skills.txt': 'skills', 'certificates/': 'certificates', 'education.txt': 'education', 'contact.txt': 'contact', 'cv.pdf': 'cv' };
+  const topic = a => { a = (a || '').toLowerCase().replace(/^[./~]+|\/$|\.(txt|pdf|html)$/g, ''); return a === 'abuzar' || a === 'me' ? 'about' : TOPIC[a] ? a : null; };
+  const HELP = [['man abuzar', 'who I am'], ['projects', 'what I have built'], ['experience', 'where I have worked'], ['skills', 'what I work with'], ['certificates', 'with links'], ['education', 'what I have studied'], ['contact', 'how to reach me'], ['cv', 'read or download'], ['ls, cat, open', 'look around'], ['theme', 'dark or light'], ['clear', 'empty the screen']];
+  const COMMANDS = ['help', 'man', 'whoami', 'ls', 'cat', 'open', 'date', 'theme', 'history', 'clear', 'exit', ...Object.keys(TOPIC)];
+
+  function shell(box, close) {
+    const out = $('.tout', box), form = $('form', box), inp = $('input', box), past = []; let at = 0;
+    const row = line => {
+      const d = document.createElement('div');
+      for (const p of Array.isArray(line) ? line : [line]) {
+        if (typeof p === 'string') { d.append(p); continue; }
+        const n = document.createElement(p.href ? 'a' : 'b'); n.textContent = p.t; if (p.href) n.href = p.href; d.append(n);
+      }
+      if (!d.textContent) d.textContent = '\u00a0';
+      return d;
+    };
+    const ask = q => { const hit = answer(q); return hit ? [hit[1], ['See ', link(hit[3], '/' + hit[2])]] : null; };
+    const exec = raw => {
+      const [cmd, ...args] = raw.trim().split(/\s+/), c = cmd.toLowerCase().replace(/[?!.,]+$/, ''), t = topic(args[0]);
+      if (!args.length && TOPIC[c]) return TOPIC[c]();
+      if (args.length < 2) switch (c) {
+        case 'help': return [...HELP.map(([a, b]) => [key(a.padEnd(14)), b]), '', 'Or just ask a question in plain English.'];
+        case 'man': if (t) return TOPIC[t](); return [args[0] ? 'No manual entry for ' + args[0] : 'What manual page do you want? Try: man abuzar'];
+        case 'whoami': return ['guest', ['If you meant me, try ', key('man abuzar')]];
+        case 'ls': if (!args[0]) return Object.keys(FILES).map(f => f.endsWith('/') ? [key(f)] : f); if (t) return TOPIC[t](); return ['ls: ' + args[0] + ': no such file or folder'];
+        case 'cat': if (t) return TOPIC[t](); return [args[0] ? 'cat: ' + args[0] + ': no such file' : 'Which file? Type ls to see them.'];
+        case 'open': case 'cd': { const p = PAGES[(args[0] || '').toLowerCase().replace(/\/$|\.(txt|pdf|html)$/g, '')]; if (p) { location.href = p; return ['Opening ' + args[0] + '...']; } return ['Pages: ' + Object.keys(PAGES).join(', ')]; }
+        case 'date': return [new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Karachi' }).format(new Date()) + ' in Lahore'];
+        case 'theme': $('#theme').click(); return ['Switched to ' + (root.dataset.theme === 'light' ? 'light' : 'dark') + '.'];
+        case 'history': return past.map((p, i) => String(i + 1).padStart(3) + '  ' + p);
+        case 'exit': if (close) { close(); return []; } return ['This one stays open. Type clear for an empty screen.'];
+      }
+      if (c === 'sudo') return ['guest is not in the sudoers file. Nice try.'];
+      return ask(raw) || [args.length ? "That isn't covered on this site. Type help for a list of commands." : cmd + ': command not found. Type help.'];
+    };
+    const run = raw => {
+      raw = raw.trim(); if (!raw) return;
+      past.push(raw); at = past.length;
+      if (raw.toLowerCase() === 'clear') { out.replaceChildren(); return; }
+      const e = document.createElement('div'); e.className = 'cmd'; e.textContent = raw;
+      out.append(e, ...exec(raw).map(row));
+      out.scrollTop = e.offsetTop - out.offsetTop - 14;
+    };
+    form.addEventListener('submit', e => { e.preventDefault(); run(inp.value); inp.value = ''; });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1))); inp.value = past[at] || ''; }
+      // Tab completes a half-typed word; otherwise it moves focus as usual
+      if (e.key === 'Tab' && !e.shiftKey && inp.value) {
+        const w = inp.value.split(' '), last = w.pop().toLowerCase(), pool = w.length ? ['abuzar', ...Object.keys(FILES)] : COMMANDS, m = last ? pool.filter(x => x.startsWith(last) && x !== last) : [];
+        if (m.length === 1) { e.preventDefault(); inp.value = [...w, m[0]].join(' '); }
+      }
+    });
+    $$('.keys button', box).forEach(b => b.addEventListener('click', () => run(b.textContent)));
+    out.addEventListener('click', e => { if (!e.target.closest('a') && !String(getSelection())) inp.focus({ preventScroll: true }); });
+    return inp;
+  }
+
+  const page = $('.bio .term'); if (page) shell(page);
+  const askBtn = $('#ask'), panel = $('#panel');
+  const show = on => { panel.hidden = !on; askBtn.setAttribute('aria-expanded', on); (on ? field_ : askBtn).focus(); };
+  const field_ = shell(panel, () => show(false));
+  askBtn.addEventListener('click', () => show(panel.hidden));
+  $('.tbar button', panel).addEventListener('click', () => show(false));
   addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!panel.hidden) show(false); else if (top.classList.contains('open')) { menu(false); burger.focus(); } });
 })();

@@ -5,12 +5,20 @@ from content import *
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TODAY = datetime.date.today()
-# Changes with the files, so browsers never mix old styles with new pages.
-VER = hashlib.sha1((ROOT / "assets/site.css").read_bytes() + (ROOT / "assets/site.js").read_bytes()).hexdigest()[:8]
 
 
 def save(path, text):
     (ROOT / path).write_text(text, encoding="utf-8", newline="\n")
+
+
+PDF = "/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf"
+# What the shell can print, taken from content.py
+save("assets/facts.js", "window.FACTS = " + json.dumps({
+    "man": MAN, "projects": [[n, s, f"{GH}/{r}"] for n, _, _, s, r in PROJECTS], "jobs": [[t, o, d] for t, o, d, *_ in JOBS],
+    "skills": [[g, ", ".join(t for _, t in items)] for g, items in STACK], "certs": [[t, i, l] for t, i, _, l, *_ in FEATURED],
+    "education": EDUCATION, "linkedin": LI, "github": GH, "pdf": PDF}, ensure_ascii=False, indent=1) + ";\n")
+# Changes with the files, so browsers never mix old styles with new pages.
+VER = hashlib.sha1((ROOT / "assets/site.css").read_bytes() + (ROOT / "assets/site.js").read_bytes() + (ROOT / "assets/facts.js").read_bytes()).hexdigest()[:8]
 
 
 # ---------------------------------------------------------------- drawings
@@ -84,6 +92,7 @@ def page(path, title, desc, body, ld=None, index=True):
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/site.css?v={VER}">
+<script src="/assets/facts.js?v={VER}" defer></script>
 <script src="/assets/site.js?v={VER}" defer></script>
 {ldjson}</head>
 <body>
@@ -107,16 +116,20 @@ def page(path, title, desc, body, ld=None, index=True):
 </div>
 <svg class="big" viewBox="0 0 1000 178" aria-hidden="true"><text x="500" y="166" text-anchor="middle" font-size="214" textLength="985" lengthAdjust="spacingAndGlyphs">QURESHI</text></svg>
 </footer>
-<button id="ask" type="button" aria-expanded="false" aria-controls="panel">Ask<span>&nbsp;about me</span></button>
-<section id="panel" aria-label="Ask about Abu Zar" hidden>
-<header><h2>Ask about Abu Zar</h2><button class="ico" type="button" aria-label="Close">{line("M6 6l12 12M18 6 6 18")}</button></header>
-<div class="log2" role="log"><p class="a">Ask a short question and I'll look up the answer from this site.</p></div>
-<div class="sug"><button type="button">What projects has he built?</button><button type="button">Where does he work?</button><button type="button">What certificates does he have?</button></div>
-<form><input type="text" aria-label="Your question" placeholder="Your question" autocomplete="off"><button type="submit">Ask</button></form>
+<button id="ask" type="button" aria-expanded="false" aria-controls="panel">&gt;_ Ask<span>&nbsp;about me</span></button>
+<section id="panel" class="term" aria-label="Shell: ask about Abu Zar" hidden>
+<div class="tbar"><span>guest@abuzar: ~</span><button type="button" aria-label="Close">{line("M6 6l12 12M18 6 6 18")}</button></div>
+<div class="tout" role="log" tabindex="0" aria-label="Output"><div>Type <b>help</b> for commands, or ask a question in plain English.</div></div>
+{shell_input("panel", ("help", "projects", "experience", "contact"))}
 </section>
 </body>
 </html>
 ''')
+
+
+def shell_input(uid, keys):
+    return ('<div class="keys">' + "".join(f'<button type="button">{k}</button>' for k in keys) + "</div>"
+            f'<form class="tin"><label for="sh-{uid}">guest@abuzar:~$</label><input id="sh-{uid}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command or a question"></form>')
 
 
 def hero(title, lead, extra=""):
@@ -201,11 +214,11 @@ page("skills.html", f"Skills | {NAME}", f"Skills of {NAME} and where he has used
 # ---------------------------------------------------------------- about
 page("about.html", f"About {NAME}", f"About {NAME}, a software developer and IT manager in Lahore, Pakistan, who studies avionics and works remotely with Hungary.",
      hero('About <em class="hi">me</em>', "Software, IT and aircraft electronics, all from Lahore.") + f'''
-<section class="sec tight"><div class="in bio">{portrait()}<div><h2>I like systems that <em class="hi">hold up</em></h2>
-<p>I work where software, infrastructure and people meet. For a team in Hungary I write backend logic, connect APIs and work on AI related to Hungarian law. At Siddiqia Rice Mills I look after the ERP, the databases, the network and everyone's accounts. I also work remotely with the USA.</p>
-<p>I also study avionics engineering at The Superior University. My public projects are mostly security tools in Rust and AI assistants, some of which run entirely on local models.</p>
-<p>I care about reliable systems, clear communication and changes that are written down.</p>
-<div class="btns"><a class="btn go" href="/experience.html">My experience</a><a class="btn" href="/cv.html">CV</a></div></div></div></section>
+<section class="sec tight"><div class="in bio">{portrait()}<div class="term">
+<div class="tbar"><span>guest@abuzar: ~</span></div>
+<div class="tout" role="log" tabindex="0" aria-label="Output"><div class="cmd">man abuzar</div><dl>{"".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in MAN)}</dl></div>
+{shell_input("about", ("help", "projects", "experience", "skills", "contact", "cv"))}
+</div></div></section>
 ''' + section(f'<h2>Quick <em class="hi">answers</em></h2><div class="faq">{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}</div>', True),
      ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "mainEntity": PERSON})
 

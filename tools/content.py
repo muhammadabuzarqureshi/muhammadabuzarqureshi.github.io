@@ -90,3 +90,14 @@ FAQ = [
     ("How does he work with Hungary?", "Remotely from Lahore, since July 2026. The work covers software architecture, backend logic, API integration and AI related to Hungarian law."),
     ("What is he studying?", "Avionics engineering at The Superior University, since October 2022. He also studied accountancy at Rise School of Accountancy."),
 ]
+
+# The manual page shown by "man abuzar" on the About page and in the shell.
+MAN = [
+    ("NAME", "abuzar - software developer and IT manager"),
+    ("SYNOPSIS", "abuzar [--remote] [--backend] [--ai] [--security]"),
+    ("DESCRIPTION", "I work where software, infrastructure and people meet. For a team in Hungary I write backend logic, connect APIs and work on AI related to Hungarian law. At Siddiqia Rice Mills I look after the ERP, the databases, the network and everyone's accounts. I also work remotely with the USA."),
+    ("PROJECTS", "Mostly security tools in Rust and AI assistants, some of which run entirely on local models."),
+    ("EDUCATION", "Avionics engineering at The Superior University. Accountancy at Rise School of Accountancy."),
+    ("LOCATION", "Lahore, Pakistan"),
+    ("NOTES", "Cares about reliable systems, clear communication and changes that are written down."),
+]
