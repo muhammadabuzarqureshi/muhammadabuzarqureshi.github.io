@@ -1,0 +1,18 @@
+@font-face{font-family:Archivo;src:url(/assets/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#dedad1;color:#161616;font:400 1rem/1.5 Archivo,Arial,sans-serif;font-kerning:none}
+a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid #b83a08;outline-offset:3px}
+.bar{max-width:860px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:680}
+.bar .go{background:#ff5a1f;color:#120803;border-radius:99px;padding:0 22px;text-decoration:none}
+main{max-width:860px;margin:0 auto 48px;background:#fff;padding:clamp(26px,6vw,64px)}
+h1{font-size:clamp(2rem,5vw,2.9rem);font-weight:860;font-stretch:108%;letter-spacing:-.03em;line-height:1}
+.r{font-size:1.15rem;font-weight:650;color:#b83a08;margin:8px 0}
+.c,.o,.d{color:#55524b}
+h2{font-size:1.2rem;font-weight:800;border-top:2px solid #161616;padding-top:9px;margin:28px 0 12px;break-after:avoid}
+ul{padding-left:20px}
+.j{display:grid;grid-template-columns:1fr auto;gap:0 20px;margin-bottom:14px;break-inside:avoid}
+.j>*{grid-column:1/-1}.j h3{grid-column:1;font-size:1.04rem;font-weight:720}.j .d{grid-column:2;grid-row:1}
+@media(max-width:560px){.j .d{grid-column:1;grid-row:auto}}
+@page{size:A4;margin:14mm 15mm}
+@media print{body{background:#fff;font-size:10pt;line-height:1.4}.bar{display:none}main{padding:0;margin:0;max-width:none}h1{font-size:23pt}h2{margin:13pt 0 6pt}.j{margin-bottom:7pt}}
