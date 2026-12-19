@@ -239,7 +239,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 
 # ---------------------------------------------------------------- projects
 page("projects.html", f"Projects | {NAME}", f"Projects by {NAME}: Rosta, CyberSim, IFF-Sentinel, Service CRM, PackFocus-Bot, Jarvis, NullPath and Achivex Search, plus client and company work.",
-     hero('My <em class="hi">projects</em>', "An HR system, an aircraft network lab, security tools, AI assistants and a search engine. The code for five of them is on GitHub, and CyberSim runs in your browser.")
+     hero('My <em class="hi">projects</em>', "An HR system, an aircraft network lab, security tools, AI assistants and a search engine. The code for six of them is on GitHub, and CyberSim runs in your browser.")
      + section(f'<h2>Main <em class="hi">projects</em></h2>{panels()}', True)
      + section(f'<h2>Work for <em class="hi">companies</em></h2><p class="lead">This code is private, so here is what each job covers.</p>{rows(COMPANY_WORK)}', True)
      + section(f'<h2>Private <em class="hi">automation</em></h2>{rows(PRIVATE_WORK)}', True))
@@ -275,6 +275,38 @@ for i, (key, c) in enumerate(CASES.items()):
          ld={"@context": "https://schema.org", "@graph": [
              {"@type": "SoftwareSourceCode", **({"codeRepository": f"{GH}/{repo}"} if repo else {}), "name": name, "description": c["lead"], "url": SITE + url, "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME}},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": SITE + "/projects.html"}, {"@type": "ListItem", "position": 2, "name": name, "item": SITE + url}]}]})
+
+# ---------------------------------------------------------------- writing
+def when(d):
+    return datetime.date.fromisoformat(d).strftime("%-d %B %Y" if os.name != "nt" else "%#d %B %Y")
+
+
+def body_html(items):
+    out = ""
+    for x in items:
+        if isinstance(x, str):
+            out += f"<p>{x}</p>"
+        elif x[0] == "h":
+            out += f"<h2>{x[1]}</h2>"
+        else:
+            out += '<ul class="dots">' + "".join(f"<li>{li}</li>" for li in x[1]) + "</ul>"
+    return out
+
+
+for a in ARTICLES:
+    url, (img, alt) = f"/writing/{a['slug']}.html", a["image"]
+    page(f"writing/{a['slug']}.html", f"{a['title']} | {NAME}", a["desc"],
+         f'<article class="post"><header class="hero page"><canvas aria-hidden="true"></canvas><div class="in"><p class="hello"><a href="/writing.html">Writing</a></p><h1 class="display">{a["title"]}</h1>'
+         f'<p class="byline">By <a href="/about.html" rel="author">{NAME}</a> &middot; <time datetime="{a["date"]}">{when(a["date"])}</time></p></div></header>'
+         + section(f'<figure class="fig">{shot(img, alt, chr(32) + "fetchpriority=" + chr(34) + "high" + chr(34))}</figure><div class="prose">{body_html(a["body"])}</div>', True) + "</article>",
+         ld={"@context": "https://schema.org", "@type": "BlogPosting", "headline": a["title"], "description": a["desc"], "url": SITE + url, "mainEntityOfPage": SITE + url,
+             "datePublished": a["date"], "dateModified": a["date"], "image": f"{SITE}/assets/img/{img}.webp", "inLanguage": "en",
+             "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/"}},
+         pics=((f"/assets/img/{img}.webp", 1280, 720, alt),))
+
+page("writing.html", f"Writing | {NAME}", f"Articles by {NAME} about software, security and aircraft systems.",
+     hero('My <em class="hi">writing</em>', "What I learn while building things, written down.")
+     + section('<ul class="posts">' + "".join(f'<li><a href="/writing/{a["slug"]}.html"><h2>{a["title"]}</h2></a><p>{a["desc"]}</p><p class="byline"><time datetime="{a["date"]}">{when(a["date"])}</time></p></li>' for a in ARTICLES) + "</ul>", True))
 
 # ---------------------------------------------------------------- certificates
 CERT_SIZE = {"freecodecamp-ml": (760, 510), "google-cybersecurity": (760, 587), "iso27001": (491, 347), "learnkarts": (484, 374), "alison-drones": (760, 537)}
@@ -362,11 +394,11 @@ save("cv.html", f'''<!DOCTYPE html>
 # ---------------------------------------------------------------- icon, sitemap, checks
 save("assets/favicon.svg", mark("f").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("currentColor", "#2a2c2e"))
 PHOTO_MAP = f"<image:image><image:loc>{SITE}{PHOTO}</image:loc></image:image>"
-urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + list(LIVE.values()) + ["/cv.html"]
+urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + [f"/writing/{a['slug']}.html" for a in ARTICLES] + list(LIVE.values()) + ["/cv.html"]
 save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod>{PHOTO_MAP if u in ("/", "/about.html") else ""}</url>\n" for u in urls) + "</urlset>\n")
 
 problems = []
-for f in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html")]:
+for f in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html"), *ROOT.glob("writing/*.html")]:
     t = f.read_text(encoding="utf-8")
     if not t.rstrip().endswith("</html>"):
         problems.append(f"{f.name}: cut off, no closing </html>")

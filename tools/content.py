@@ -8,7 +8,7 @@ EMAIL = "abuzarq66@gmail.com"
 CERTS_LI = LI + "/details/certifications/"
 
 NAV = [("/", "Home"), ("/projects.html", "Projects"), ("/certificates.html", "Certificates"), ("/experience.html", "Experience"),
-       ("/skills.html", "Skills"), ("/about.html", "About"), ("/contact.html", "Contact")]
+       ("/skills.html", "Skills"), ("/writing.html", "Writing"), ("/about.html", "About"), ("/contact.html", "Contact")]
 
 ROLE = "Backend and AI developer"
 
@@ -31,7 +31,7 @@ CV_SKILLS = ("Support", "IT helpdesk, technical support, user access, network fa
 # name, image in assets/img (None = the drawn NullPath diagram), description, stack, repository (None = private code)
 PROJECTS = [
     ("Rosta", "rosta", "An HR system for Hungarian companies, from the first CV to payday. It interviews candidates with AI, spots career histories that cannot be true, and runs attendance, contracts and payroll.", "Python, FastAPI, React, TypeScript, PostgreSQL, Gemini", None),
-    ("CyberSim", "cybersim", "A network lab for aircraft. You draw the links between sensors, cockpit and ground, attack them in simulation, and measure which protection works. Nine lessons teach how each system talks.", "JavaScript, SVG, ARINC 429, AFDX, ACARS, ADS-B", None),
+    ("CyberSim", "cybersim", "A network lab for aircraft. You draw the links between sensors, cockpit and ground, attack them in simulation, and measure which protection works. Nine lessons teach how each system talks.", "JavaScript, SVG, ARINC 429, AFDX, ACARS, ADS-B", "aviation-cybersim"),
     ("IFF-Sentinel", "iff-sentinel", "Tests login code by attacking it. It sends 14 hostile requests, such as replayed logins and tampered tokens, to a running app and reports which ones get through. An AI model on the same computer can explain each finding, so no code leaves the machine.", "Rust, Python, Qwen2.5-Coder", "IFF-Sentinel"),
     ("Service CRM", "service-crm", "Runs a repair company's day. Customers ask for a visit online, the office sends a technician, and the job becomes an invoice and the technician's pay.", "Python, Flask, React, SQLAlchemy", None),
     ("PackFocus-Bot", "packfocus", "A website chat assistant for packaging companies. Customers upload a logo, see it on a box and ask for a quote. If one AI provider fails, it switches to another.", "Node.js, Gemini, OpenRouter, Edge-TTS", "PackFocus-Bot"),
@@ -244,3 +244,43 @@ CASES = {
                    "Sending the envelopes over different routes is up to the app that uses it."],
     },
 }
+
+# Articles: one page each under /writing/. A string is a paragraph, ("h", text) a heading, ("ul", [...]) a list.
+ARTICLES = [
+    {
+        "slug": "packet-tracer-for-aircraft",
+        "title": "How I built a Packet Tracer for aircraft networks",
+        "desc": "Why I built CyberSim, a browser lab where you attack an aircraft's data network in simulation, and how I made sure its results are measured, not made up.",
+        "date": "2026-12-19",
+        "image": ("cybersim", "CyberSim lesson: an infected tablet makes the captain's display show the wrong altitude"),
+        "body": [
+            "Students who learn office networks get Cisco Packet Tracer. They can build a network, break it and watch what happens. Students who learn aircraft systems get diagrams. I wanted the Packet Tracer experience for the networks inside an aircraft, so I built CyberSim.",
+            "The first version won a prize at my university. I lost its final code with an old laptop, so I rebuilt it from the start. This is what I learned doing that.",
+            ("h", "Four ways an aircraft talks"),
+            "CyberSim covers four systems, because each one fails in a different way:",
+            ("ul", ["<b>ARINC 429</b>: one wire, one sender, many listeners. Each message is a 32-bit word. Nothing checks who sent it.",
+                    "<b>AFDX</b>: switched Ethernet for aircraft. Every stream has a fixed path and a fixed share of the network, and every frame travels twice, over two separate networks.",
+                    "<b>ACARS</b>: short text messages between the aircraft and the airline, by radio.",
+                    "<b>ADS-B</b>: each aircraft broadcasts its position. Anyone can listen, and anyone with a radio can send."]),
+            "In CyberSim you draw these networks yourself: sensors, switches, cockpit displays and radios. Then you put an attacker somewhere: inside a cable, on a switch or on a radio channel.",
+            ("h", "The rule: no made-up numbers"),
+            "A security simulator is only useful if its results can be trusted. So every frame in CyberSim carries a hidden note saying whether it is real. No device in the simulation can read that note. Only the results page can.",
+            "Fifty times every simulated second, CyberSim compares what the cockpit screens show with what is true. That gives plain numbers: how many seconds the altitude was wrong without a warning, how much data was lost, how many false messages arrived, and how long a ghost aircraft stayed on the controller's screen.",
+            "The simulation moves frames in time order, to the microsecond, and any randomness, like sensor noise, comes from a fixed seed. The same network always gives the same result, so two protections can be compared fairly.",
+            ("h", "What the final lab shows"),
+            "In the last lesson, five attackers work on one aircraft at the same time. These are the results:",
+            ("ul", ["With no protection, the captain's altitude is wrong for 12.0 seconds with no warning, 20% of the data is lost, 3 false messages arrive, and a ghost aircraft stays on the controller's screen for 14.1 seconds.",
+                    "Port binding alone, where a switch accepts each stream only on its own port, cuts the wrong-altitude time to 4.8 seconds.",
+                    "With every protection on, all of these are zero."]),
+            "The lesson I take from it: one protection rarely solves everything. Each one closes a specific door, and you only see which door by measuring.",
+            ("h", "Bugs that taught me the most"),
+            "The interesting bugs were the ones that made results look better than they were.",
+            ("ul", ["My ACARS decoder found the end of a message by looking for a special character. A checksum byte can have the same value, so some messages were cut short. It now uses a fixed position, and a test decodes 20,000 random messages.",
+                    "AFDX sends every frame twice. A second copy that arrived very late was counted as a new value, which hid real losses. Now each real value counts once.",
+                    "A display chose its main sensor by whichever spoke first. Results then depended on timing luck. Now the order is fixed."]),
+            "None of these would show up in a demo. They showed up because the tests compare against known answers: published ADS-B messages decode to their published values, every lesson is played to the end, and 100 runs on quiet networks must raise no false alarm.",
+            ("h", "Try it"),
+            'CyberSim runs in your browser and is free. <a href="/cybersim/">Open CyberSim</a>, or read the <a href="https://github.com/muhammadabuzarqureshi/aviation-cybersim" rel="noopener">code on GitHub</a>. It is for learning only: it never transmits anything, and it is not a certified model of a real aircraft.',
+        ],
+    },
+]

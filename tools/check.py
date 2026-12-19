@@ -5,7 +5,7 @@ import functools, http.server, pathlib, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["/" + p.relative_to(ROOT).as_posix() for p in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html")]]
+PAGES = ["/" + p.relative_to(ROOT).as_posix() for p in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html"), *ROOT.glob("writing/*.html")]]
 AXE = ROOT / "node_modules/axe-core/axe.min.js"
 problems = []
 

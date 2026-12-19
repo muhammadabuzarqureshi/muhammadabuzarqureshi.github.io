@@ -202,3 +202,7 @@ footer{margin:0 clamp(8px,1.6vw,24px) clamp(8px,1.6vw,24px);background:var(--sur
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}@view-transition{navigation:none}}
 @media print{.top,footer,#panel,.hero>canvas{display:none!important}}
 @media(max-width:340px){.mark{gap:8px;font-size:.95rem}.mark svg{width:32px;height:32px}.tools{gap:6px}}
+.prose{max-width:68ch;margin-top:44px;font-size:1.14rem;line-height:1.7}.prose p+p,.prose p+ul,.prose ul+p{margin-top:18px}.prose h2{font-size:clamp(1.5rem,2.6vw,2rem);margin:48px 0 14px}.prose a{color:var(--signal-text)}
+.post .fig{max-width:68ch}.byline{color:var(--muted);margin-top:18px}.byline a{color:inherit}
+.posts li{padding:28px 0;border-bottom:1px solid var(--line)}.posts li:first-child{padding-top:0}.posts a{text-decoration:none;color:inherit}.posts a:hover h2{color:var(--signal-text)}.posts h2{font-size:clamp(1.5rem,2.6vw,2.1rem)}.posts p{color:var(--muted);max-width:62ch;margin-top:10px}
+.post h1.display{font-size:clamp(2.3rem,6vw,4.6rem)}
