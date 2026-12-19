@@ -95,8 +95,12 @@ with sync_playwright() as p:
         tab.mouse.click(box["x"] + 30, box["y"] + box["height"] - 200)
         tab.wait_for_timeout(900)
         state = tab.evaluate("[...document.querySelectorAll('.pj')].map(p => { const v = p.querySelector('video'); return [p.classList.contains('on'), !!v, v ? v.error ? 'error' : v.videoWidth : 0]; })")
-        expect(state[i][0] and state[i][1] and state[i][2] != "error", f"video: clicking {name} gives {state[i]}")
-        expect(sum(s[1] for s in state) == 1, f"video: more than one player after clicking {name}")
+        has_video = tab.locator(".pj").nth(i).locator(".play").count() > 0
+        if has_video:
+            expect(state[i][0] and state[i][1] and state[i][2] != "error", f"video: clicking {name} gives {state[i]}")
+            expect(sum(s[1] for s in state) == 1, f"video: more than one player after clicking {name}")
+        else:  # a project without a video just opens
+            expect(state[i][0] and sum(s[1] for s in state) == 0, f"video: clicking {name} gives {state[i]}")
     expect(tab.evaluate("(() => { document.querySelector('video').dispatchEvent(new Event('ended')); return !document.querySelector('video') && ![...document.querySelectorAll('.play')].some(a => a.hidden); })()"), "video: the picture does not come back at the end")
 
     # The background comes to rest by itself
