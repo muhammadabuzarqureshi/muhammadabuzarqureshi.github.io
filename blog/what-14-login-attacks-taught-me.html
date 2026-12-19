@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
-<title>IFF-Sentinel: hitting my own login code with 14 hostile requests | Muhammad Abu Zar Qureshi</title>
-<meta name="description" content="IFF-Sentinel sends 14 hostile requests, such as replayed logins and tampered tokens, to a running login server. Why I built it, the rule that stops false passes, and where a local AI helps.">
+<title>IFF-Sentinel: my login code against 14 hostile requests</title>
+<meta name="description" content="IFF-Sentinel sends 14 hostile requests, like replayed logins and tampered tokens, to a login server. Why I built it and how it avoids false passes.">
 <link rel="canonical" href="https://muhammadabuzarqureshi.github.io/blog/what-14-login-attacks-taught-me.html">
 <meta name="robots" content="max-image-preview:large">
 <meta name="author" content="Muhammad Abu Zar Qureshi">
@@ -15,8 +15,8 @@
 <meta property="article:author" content="https://muhammadabuzarqureshi.github.io/about.html">
 <meta property="article:section" content="Cybersecurity">
 <meta property="og:site_name" content="Muhammad Abu Zar Qureshi">
-<meta property="og:title" content="IFF-Sentinel: hitting my own login code with 14 hostile requests | Muhammad Abu Zar Qureshi">
-<meta property="og:description" content="IFF-Sentinel sends 14 hostile requests, such as replayed logins and tampered tokens, to a running login server. Why I built it, the rule that stops false passes, and where a local AI helps.">
+<meta property="og:title" content="IFF-Sentinel: my login code against 14 hostile requests">
+<meta property="og:description" content="IFF-Sentinel sends 14 hostile requests, like replayed logins and tampered tokens, to a login server. Why I built it and how it avoids false passes.">
 <meta property="og:url" content="https://muhammadabuzarqureshi.github.io/blog/what-14-login-attacks-taught-me.html">
 <meta property="og:image" content="https://muhammadabuzarqureshi.github.io/assets/img/iff-sentinel.webp">
 <meta property="og:image:width" content="1280">
@@ -30,10 +30,10 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Blog of Muhammad Abu Zar Qureshi" href="/blog/feed.xml">
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/theme.js?v=6e9f0872"></script>
-<link rel="stylesheet" href="/assets/site.css?v=6e9f0872">
-<script src="/assets/facts.js?v=6e9f0872" defer></script>
-<script src="/assets/site.js?v=6e9f0872" defer></script>
+<script src="/assets/theme.js?v=e69ea41c"></script>
+<link rel="stylesheet" href="/assets/site.css?v=e69ea41c">
+<script src="/assets/facts.js?v=e69ea41c" defer></script>
+<script src="/assets/site.js?v=e69ea41c" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "IFF-Sentinel: hitting my own login code with 14 hostile requests", "description": "IFF-Sentinel sends 14 hostile requests, such as replayed logins and tampered tokens, to a running login server. Why I built it, the rule that stops false passes, and where a local AI helps.", "url": "https://muhammadabuzarqureshi.github.io/blog/what-14-login-attacks-taught-me.html", "mainEntityOfPage": "https://muhammadabuzarqureshi.github.io/blog/what-14-login-attacks-taught-me.html", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "image": "https://muhammadabuzarqureshi.github.io/assets/img/iff-sentinel.webp", "inLanguage": "en", "articleSection": "Cybersecurity", "keywords": "Cybersecurity, OAuth, API keys, Sessions, Rust", "wordCount": 443, "author": {"@type": "Person", "@id": "https://muhammadabuzarqureshi.github.io/#person", "name": "Muhammad Abu Zar Qureshi", "url": "https://muhammadabuzarqureshi.github.io/", "jobTitle": "Software Developer and IT Manager", "sameAs": ["https://www.linkedin.com/in/muhammad-abu-zar-qureshi", "https://github.com/muhammadabuzarqureshi"]}, "publisher": {"@type": "Person", "@id": "https://muhammadabuzarqureshi.github.io/#person", "name": "Muhammad Abu Zar Qureshi"}, "isPartOf": {"@type": "Blog", "@id": "https://muhammadabuzarqureshi.github.io/blog/#blog"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": "https://muhammadabuzarqureshi.github.io/blog/"}, {"@type": "ListItem", "position": 2, "name": "IFF-Sentinel: hitting my own login code with 14 hostile requests", "item": "https://muhammadabuzarqureshi.github.io/blog/what-14-login-attacks-taught-me.html"}]}]}</script>
 </head>
 <body>

@@ -223,6 +223,7 @@
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { big.classList.add('seen'); o.disconnect(); } })).observe(big);
 
   /* ---- "Ask about me": keyword lookup over the facts on this site ---- */
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const KB = [
     ['who|introduce|yourself|abuzar|profile|about', "I'm a software developer and IT manager in Lahore, Pakistan. I develop software remotely for Kiss Péter Pál E.V. in Hungary and manage IT at Siddiqia Rice Mills.", 'about.html', 'About'],
     ['where|located|location|live|lives|based|city|country|lahore|pakistan|timezone', "I'm based in Lahore, Pakistan, and work remotely with Hungary and the USA.", 'about.html', 'About'],
@@ -234,7 +235,7 @@
     ['ceh|ethical|hacker|hacking|security|cybersecurity|pentest|penetration', 'My security training covers ISO/IEC 27001:2022 Lead Auditor, Google Cybersecurity, a Certified Ethical Hacking (v12) specialization from LearnKartS, and Ethical Hacking Essentials from EC-Council. I also built IFF-Sentinel, which tests login code for security holes.', 'certificates.html', 'Certificates'],
     ['skill|skills|stack|technology|technologies|tools|languages|language|programming|python|rust|javascript|react|sql|docker|code|node|typescript', 'Languages: Python, Rust, JavaScript, TypeScript and SQL. I also work with FastAPI, Node.js, React, PostgreSQL, Docker, Linux, Microsoft 365 and Google Workspace.', 'skills.html', 'Skills'],
     ['crm|dialer|youtube|fleet', 'My private work includes a CRM for a repair company, an enterprise CRM and Auto Dialer Pro for clients, dispatch and fleet software at IGET Solutions, and automated YouTube channels.', 'projects.html', 'Projects'],
-    ['project|projects|portfolio|built|build|github|repo|repos|open|source', 'Public projects: IFF-Sentinel and NullPath (Rust), Jarvis (Python), PackFocus-Bot and Achivex Search (JavaScript), all on GitHub. CyberSim, an aircraft network lab, runs in your browser. Rosta, an HR system, and the Service CRM have private code.', 'projects.html', 'Projects'],
+    ['project|projects|portfolio|built|build|github|repo|repos|open|source', 'Public projects, with their code on GitHub: ' + list(window.FACTS.code) + '. ' + list(window.FACTS.live) + ' also run in your browser. ' + list(window.FACTS.projects.map(p => p[0]).filter(n => !window.FACTS.code.includes(n))) + ' have private code.', 'projects.html', 'Projects'],
     ...window.FACTS.projects.map(([n, s, u, d]) => [n.toLowerCase().replace(/[ -]/g, '|').replace(/\|(bot|search)$/, ''), d + ' Built with ' + s + '.', u, n, 3]),
     ['hire|hiring|available|availability|freelance|open|work|opportunity|opportunities|recruiter|salary|rate|rates|price|cost', (window.FACTS.availability ? window.FACTS.availability + ' ' : '') + 'Email me at ' + window.FACTS.email + ' and tell me about the role or the project.', 'contact.html', 'Contact'],
     ['contact|reach|email|mail|linkedin|message|phone|whatsapp|connect|talk', 'You can email me at ' + window.FACTS.email + ' or send me a message on LinkedIn.', 'contact.html', 'Contact'],

@@ -5,7 +5,8 @@ import functools, http.server, pathlib, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["/" + p.relative_to(ROOT).as_posix() for p in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html"), *ROOT.glob("blog/*.html")] if not p.name.startswith("google")]
+TRY = ["/cybersim/", "/iff-sentinel/", "/nullpath/", "/achivex/"]  # the try-it pages, written by hand
+PAGES = ["/" + p.relative_to(ROOT).as_posix() for p in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html"), *ROOT.glob("blog/*.html")] if not p.name.startswith("google")] + TRY
 AXE = ROOT / "node_modules/axe-core/axe.min.js"
 problems = []
 

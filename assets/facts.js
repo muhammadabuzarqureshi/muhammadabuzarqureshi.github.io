@@ -177,6 +177,20 @@ window.FACTS = {
  "linkedin": "https://www.linkedin.com/in/muhammad-abu-zar-qureshi",
  "github": "https://github.com/muhammadabuzarqureshi",
  "pdf": "/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf",
+ "code": [
+  "CyberSim",
+  "IFF-Sentinel",
+  "PackFocus-Bot",
+  "Jarvis",
+  "NullPath",
+  "Achivex Search"
+ ],
+ "live": [
+  "CyberSim",
+  "IFF-Sentinel",
+  "NullPath",
+  "Achivex Search"
+ ],
  "certCount": 15,
  "availability": ""
 };

@@ -1,6 +1,6 @@
 """Builds every page from tools/content.py. Run: python tools/build.py
 Standard library only. Output goes to the repository root."""
-import datetime, hashlib, json, os, pathlib, re
+import datetime, hashlib, html, json, os, pathlib, re
 from content import *
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -23,7 +23,7 @@ PDF = "/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf"
 save("assets/facts.js", "window.FACTS = " + json.dumps({
     "man": MAN, "projects": [[n, s, f"/projects/{CASE_OF[n]}.html" if n in CASE_OF else f"{GH}/{r}", d] for n, _, d, s, r in PROJECTS], "jobs": [[t, o, d] for t, o, d, *_ in JOBS],
     "skills": [[g, ", ".join(t for _, t in items)] for g, items in STACK], "certs": [[t, i, l] for t, i, _, l, *_ in FEATURED],
-    "education": EDUCATION, "email": EMAIL, "linkedin": LI, "github": GH, "pdf": PDF, "certCount": CERT_COUNT, "availability": AVAILABILITY}, ensure_ascii=False, indent=1) + ";\n")
+    "education": EDUCATION, "email": EMAIL, "linkedin": LI, "github": GH, "pdf": PDF, "code": [n for n, *_, r in PROJECTS if r], "live": list(LIVE), "certCount": CERT_COUNT, "availability": AVAILABILITY}, ensure_ascii=False, indent=1) + ";\n")
 # Changes with the files, so browsers never mix old styles with new pages.
 VER = hashlib.sha1((ROOT / "assets/site.css").read_bytes() + (ROOT / "assets/site.js").read_bytes() + (ROOT / "assets/facts.js").read_bytes() + (ROOT / "assets/theme.js").read_bytes()).hexdigest()[:8]
 
@@ -65,7 +65,7 @@ PORTRAIT = {"@type": "ImageObject", "@id": SITE + "/#photo", "url": SITE + PHOTO
 
 
 def portrait(extra=""):
-    return f'<img src="{PHOTO}" alt="{NAME} at the controls of a light aircraft, in uniform" width="460" height="460"{extra}>'
+    return f'<img src="{PHOTO}" alt="{attr(NAME)} at the controls of a light aircraft, in uniform" width="460" height="460"{extra}>'
 
 
 # ---------------------------------------------------------------- shared page shell
@@ -86,14 +86,19 @@ SHARE = ("/assets/img/share.jpg", 1200, 630, f"{NAME}, software developer, with 
 FACE = (PHOTO, 460, 460, NAME)
 
 
+def attr(t):
+    """Text that goes inside an HTML attribute or the title."""
+    return html.escape(str(t), quote=False).replace('"', "&quot;")
+
+
 def previews(pics):
-    return "\n".join(f'<meta property="og:image" content="{SITE}{src}">\n<meta property="og:image:width" content="{w}">\n<meta property="og:image:height" content="{h}">\n<meta property="og:image:alt" content="{alt}">' for src, w, h, alt in pics)
+    return "\n".join(f'<meta property="og:image" content="{SITE}{src}">\n<meta property="og:image:width" content="{w}">\n<meta property="og:image:height" content="{h}">\n<meta property="og:image:alt" content="{attr(alt)}">' for src, w, h, alt in pics)
 
 
 def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,), profile=False, article=None):
     kind = (f'<meta property="og:type" content="article">\n<meta property="article:published_time" content="{article["date"]}">\n<meta property="article:author" content="{SITE}/about.html">\n<meta property="article:section" content="{article["topic"]}">' if article else None) or ('<meta property="og:type" content="profile">\n<meta property="profile:first_name" content="Muhammad Abu Zar">\n<meta property="profile:last_name" content="Qureshi">'
             if profile else '<meta property="og:type" content="website">')
-    here = "/" + path.removesuffix("index.html")
+    here, title, desc = "/" + path.removesuffix("index.html"), attr(title), attr(desc)
     current = lambda h: "page" if h == here else "true" if (h == "/projects.html" and path.startswith("projects/")) or (h == "/blog/" and path.startswith("blog/")) else ""
     nav = "".join(f'<a href="{h}"' + (f' aria-current="{current(h)}"' if current(h) else "") + f">{t}</a>" for h, t in NAV)
     links = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)
@@ -176,7 +181,7 @@ def section(inner, first=False):
 
 
 def shot(img, alt, extra=""):
-    return f'<img src="/assets/img/{img}.webp" alt="{alt}" width="1280" height="720"{extra}>' if img else envelopes()
+    return f'<img src="/assets/img/{img}.webp" alt="{attr(alt)}" width="1280" height="720"{extra}>' if img else envelopes()
 
 
 def media(name, art):
@@ -190,7 +195,7 @@ def media(name, art):
 
 
 def figure(img, alt, caption, extra="", video=""):
-    art = media(video, shot(img, alt, extra) if img else f'<div role="img" aria-label="{alt}">{envelopes()}</div>')
+    art = media(video, shot(img, alt, extra) if img else f'<div role="img" aria-label="{attr(alt)}">{envelopes()}</div>')
     return f'<figure class="fig">{art}<figcaption>{caption}</figcaption></figure>'
 
 
@@ -281,7 +286,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
      ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": {"@id": SITE + "/#person"}}, PERSON]}, pics=(SHARE, FACE), profile=True)
 
 # ---------------------------------------------------------------- projects
-page("projects.html", f"Projects | {NAME}", f"Projects by {NAME}: Rosta, CyberSim, IFF-Sentinel, Service CRM, PackFocus-Bot, Jarvis, NullPath, Past AI Frame and Achivex Search, plus client and company work.",
+page("projects.html", f"Projects | {NAME}", f"Nine projects by {NAME}: an HR system, an aircraft network lab, Rust security tools, AI assistants, a search engine and a YouTube channel.",
      hero('My <em class="hi">projects</em>', "An HR system, an aircraft network lab, security tools, AI assistants and a search engine. The code for six of them is on GitHub, and four run in your browser.")
      + section(f'<h2>Main <em class="hi">projects</em></h2>{panels()}', True)
      + section(f'<h2>Work for <em class="hi">companies</em></h2><p class="lead">This code is private, so here is what each job covers.</p>{rows(COMPANY_WORK)}', True)
@@ -309,7 +314,10 @@ for i, (key, c) in enumerate(CASES.items()):
     steps = "".join(f"<li>{s}</li>" for s in c["steps"])
     limits = "".join(f"<li>{s}</li>" for s in c["limits"])
     proof = prose(c["result"]) + (table(*c["table"]) if "table" in c else "") + (figure(*c["after"], ' loading="lazy"') if "after" in c else "")
-    page(f"projects/{key}.html", f"{name} | {NAME}", f'{name}, a project by {NAME}. {c["lead"]}',
+    desc = c.get("meta") or next(d for d in (f'{name}, a project by {NAME}. {c["lead"]}', c["lead"]) if len(d) <= 160)
+    img, alt = c["figure"][:2]
+    pics = ((f"/assets/img/{img}.webp", 1280, 720, alt),) if img else (SHARE,)
+    page(f"projects/{key}.html", f"{name} | {NAME}", desc,
          hero(name, c["lead"], f'<div class="btns">{code}<a class="btn" href="/projects.html">All projects</a></div>')
          + section(figure(*c["figure"], ' fetchpriority="high"', name) + f'<dl class="facts">{facts}</dl>', True)
          + section(f'''<div class="case"><h2>The <em class="hi">problem</em></h2><div><p>{c["problem"]}</p></div>
@@ -318,8 +326,8 @@ for i, (key, c) in enumerate(CASES.items()):
 <h2>What it <em class="hi">can't do</em></h2><ul class="dots">{limits}</ul></div>
 <div class="btns"><a class="btn" href="/projects/{nxt}.html">Next: {CASES[nxt]["name"]}</a></div>''', True),
          ld={"@context": "https://schema.org", "@graph": [
-             {"@type": "SoftwareSourceCode", **({"codeRepository": f"{GH}/{repo}"} if repo else {}), "name": name, "description": c["lead"], "url": SITE + url, "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME}},
-             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": SITE + "/projects.html"}, {"@type": "ListItem", "position": 2, "name": name, "item": SITE + url}]}]})
+             {"@type": "SoftwareSourceCode", **({"codeRepository": f"{GH}/{repo}"} if repo else {}), "name": name, "description": c["lead"], "url": SITE + url, "image": SITE + pics[0][0], "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME}},
+             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": SITE + "/projects.html"}, {"@type": "ListItem", "position": 2, "name": name, "item": SITE + url}]}]}, pics=pics)
 
 # ---------------------------------------------------------------- blog
 for i, a in enumerate(ARTICLES):
@@ -332,7 +340,8 @@ for i, a in enumerate(ARTICLES):
     newer, older = ARTICLES[i - 1] if i else None, ARTICLES[i + 1] if i + 1 < len(ARTICLES) else None
     nav = '<nav class="postnav" aria-label="More posts">' + (f'<a href="/blog/{newer["slug"]}.html"><span>Newer</span>{newer["title"]}</a>' if newer else "<span></span>") + (f'<a href="/blog/{older["slug"]}.html"><span>Older</span>{older["title"]}</a>' if older else "") + "</nav>"
     tags = '<ul class="tags">' + "".join(f"<li>{t}</li>" for t in [a["topic"], *a["tags"]]) + "</ul>"
-    page(f"blog/{a['slug']}.html", f"{a['title']} | {NAME}", a["desc"],
+    head = a.get("seo_title") or a["title"]
+    page(f"blog/{a['slug']}.html", next(t for t in (f"{head} | {NAME}", f"{head} | Abu Zar Qureshi", head) if len(t) <= 60 or t == head), a.get("meta") or a["desc"],
          f'<article class="post"><header class="hero page"><canvas aria-hidden="true"></canvas><div class="in"><p class="hello"><a href="/blog/">Blog</a> &middot; {a["topic"]}</p><h1 class="display">{a["title"]}</h1>'
          f'<p class="byline">By <a href="/about.html" rel="author">{NAME}</a> &middot; <time datetime="{a["date"]}">{when(a["date"])}</time> &middot; {mins(a)} min read</p><p class="status"><b>Status:</b> {a["status"]}</p></div></header>'
          + section(f'{fig}<div class="prose">{toc(a["body"])}{body_html(a["body"])}'
@@ -386,12 +395,12 @@ CERT_SIZE = {"freecodecamp-ml": (760, 510), "google-cybersecurity": (760, 587), 
 
 def cert_img(im, alt):
     w, h = CERT_SIZE[im]
-    return f'<img src="/assets/img/certs/{im}.webp" alt="{alt}" width="{w}" height="{h}" decoding="async">'
+    return f'<img src="/assets/img/certs/{im}.webp" alt="{attr(alt)}" width="{w}" height="{h}" decoding="async">'
 
 
 fan = "".join(f'<article class="cert"><div class="pic{" logo" if lg else ""}">{cert_img(im, al)}</div><div class="tx"><h3>{t}</h3><p>{i}</p><p>{d}</p><a href="{l}" rel="noopener" aria-label="Verify certificate: {t}">Verify certificate</a></div></article>' for t, i, d, l, im, lg, al in (FEATURED[k] for k in (3, 1, 0, 2, 4)))  # ISO 27001 in the middle
 more = "".join(f'<li><img src="/assets/img/certs/{im}.webp" alt="" width="46" height="46" loading="lazy"><div><b>{t}</b><span>{d}</span></div></li>' for t, d, im, *_ in MORE_CERTS)
-page("certificates.html", f"Certificates | {NAME}", f"Certificates held by {NAME}, including ISO/IEC 27001:2022 Lead Auditor, Google Cybersecurity and Machine Learning with Python, with links to verify them.",
+page("certificates.html", f"Certificates | {NAME}", f"Certificates of {NAME}: ISO/IEC 27001:2022 Lead Auditor, Google Cybersecurity, Machine Learning with Python and more, each one verifiable.",
      hero('My <em class="hi">certificates</em>', f"{CERT_WORD} certificates in security, programming and management. These five link straight to the issuer, so you can check them.") + f'''
 <section aria-labelledby="verify"><h2 class="vh" id="verify">Certificates you can verify</h2><div class="fan" tabindex="0" role="group" aria-label="Certificates, scroll sideways">{fan}</div>
 <div class="arrows"><button class="ico" type="button" data-d="-1" aria-label="Previous certificate">{line("M15 5l-7 7 7 7")}</button><button class="ico" type="button" data-d="1" aria-label="Next certificate">{line("M9 5l7 7-7 7")}</button></div></section>
@@ -409,7 +418,7 @@ for t, _, _, s, e, now, _ in JOBS:
 years = "".join(f'<span style="grid-column:{max(1, (y - 2022) * 12 - 8)}/{min(NOW, (y - 2022) * 12 + 4)}">{y}</span>' for y in range(2022, TODAY.year + 1))
 logbook = f'''<div class="log" aria-hidden="true" style="--m:{NOW - 1}"><ol>{bars}<li class="side"><span style="grid-column:1/{NOW}">Avionics engineering, The Superior University</span></li></ol><div class="years">{years}</div></div>'''
 jobs = "".join(f'<article class="job{" now" if c else ""}" style="--i:{i}"><div><span class="when">{d}</span><h3>{t}</h3><p class="who">{o}</p></div><ul class="dots">{"".join(f"<li>{p}</li>" for p in pts)}</ul></article>' for i, (t, o, d, _, _, c, pts) in enumerate(JOBS))
-page("experience.html", f"Experience | {NAME}", f"Work experience of {NAME}: Software Developer for Kiss Péter Pál E.V. in Hungary, IT Manager at Siddiqia Rice Mills, and earlier roles at IGET Solutions and Zunair and Co.",
+page("experience.html", f"Experience | {NAME}", f"Experience of {NAME}: software developer for Kiss Péter Pál E.V., Hungary, IT Manager at Siddiqia Rice Mills, and roles at IGET Solutions.",
      hero('My <em class="hi">experience</em>', "From running operations to running IT, and now building software. Several of these roles overlapped.", logbook)
      + section(f'<h2>Role by <em class="hi">role</em></h2><div class="jobs">{jobs}</div>', True)
      + section(f'<h2>My <em class="hi">education</em></h2>{rows([(a, b, c) for a, b, c in EDUCATION])}<div class="btns"><a class="btn go" href="/cv.html">View CV</a></div>', True))
@@ -469,15 +478,25 @@ PHOTO_MAP = f"<image:image><image:loc>{SITE}{PHOTO}</image:loc></image:image>"
 urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + [f"/blog/{a['slug']}.html" for a in ARTICLES] + list(LIVE.values()) + ["/cv.html"]
 save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod>{PHOTO_MAP if u in ("/", "/about.html") else ""}</url>\n" for u in urls) + "</urlset>\n")
 
+# The try-it pages are written by hand. Their shared files get a version too, so browsers never keep an old copy.
+TRY = [ROOT / u.strip("/") / "index.html" for u in LIVE.values()]
+for f in TRY:
+    t = f.read_text(encoding="utf-8")
+    for shared in ("theme.js", "try.css"):
+        v = hashlib.sha1((ROOT / "assets" / shared).read_bytes()).hexdigest()[:8]
+        t = re.sub(rf'/assets/{re.escape(shared)}(\?v=\w+)?"', f'/assets/{shared}?v={v}"', t)
+    f.write_text(t, encoding="utf-8", newline="\n")
+
 problems = []
-for f in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html"), *ROOT.glob("blog/*.html")]:
+for f in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html"), *ROOT.glob("blog/*.html"), *TRY]:
     if f.name.startswith("google"):  # Search Console's verification file is one line on purpose
         continue
     t = f.read_text(encoding="utf-8")
     if not t.rstrip().endswith("</html>"):
-        problems.append(f"{f.name}: cut off, no closing </html>")
-    for u in set(re.findall(r'(?:href|src)="(/[^"#?]*)', t)) | {u.replace(SITE, "") for u in re.findall(r'content="(' + SITE + r'/assets[^"]+)"', t)}:
-        if not (ROOT / (u.lstrip("/") or "index.html")).exists():
-            problems.append(f"{f.name}: missing file {u}")
+        problems.append(f"{f.relative_to(ROOT).as_posix()}: cut off, no closing </html>")
+    for u in set(re.findall(r'(?:href|src)="(?![a-z]+:)([^"#?]+)', t)) | {u.replace(SITE, "") for u in re.findall(r'content="(' + SITE + r'/assets[^"]+)"', t)}:
+        target = ROOT / u.lstrip("/") if u.startswith("/") else f.parent / u  # a link without a leading / is relative to the page
+        if not (target / "index.html" if u.endswith("/") or target.is_dir() else target).exists():
+            problems.append(f"{f.relative_to(ROOT).as_posix()}: missing file {u}")
 print("\n".join(sorted(problems)) or "All pages built and checked.")
 raise SystemExit(bool(problems))

@@ -4,5 +4,9 @@ __pycache__/
 /*.docx
 # Original certificates. The site uses smaller copies in assets/img/certs.
 /*.png
+# Photos dropped in the folder, such as WhatsApp images.
+/*.jpg
+/*.jpeg
+/*.webp
 node_modules/
 video/out/

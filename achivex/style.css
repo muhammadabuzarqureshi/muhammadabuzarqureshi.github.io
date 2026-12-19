@@ -1,6 +1,7 @@
 .intro{margin-bottom:20px}
 .lab{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr);gap:16px;align-items:start}
 .small{font-size:.9rem}
+#robots{overflow-wrap:anywhere}
 .card>.row{margin-top:12px}
 .pages{margin-top:12px;max-height:440px;overflow:auto}
 .pages li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 2px;border-top:1px solid var(--line);font-size:.92rem}
