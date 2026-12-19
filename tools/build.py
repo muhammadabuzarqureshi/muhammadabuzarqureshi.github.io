@@ -125,8 +125,10 @@ def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,)
 {previews(pics)}
 <meta name="twitter:card" content="{"summary" if pics[0] is FACE else "summary_large_image"}">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/assets/img/logo-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/img/favicon-16.png" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
 {RSS_LINK}
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js?v={VER}"></script>
@@ -219,7 +221,16 @@ def when(d):
 
 
 def words(a):
-    return len(re.sub(r"<[^>]+>", " ", " ".join(x if isinstance(x, str) else x[1] if x[0] == "h" else " ".join(x[1]) for x in a["body"])).split())
+    return len(re.sub(r"<[^>]+>", " ", " ".join(x if isinstance(x, str) else x[1] if x[0] == "h" else x[2] if x[0] == "code" else " ".join(x[1]) for x in a["body"])).split())
+
+
+def anchor(t):
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", t).lower()).strip("-")
+
+
+def toc(items):
+    heads = [x[1] for x in items if not isinstance(x, str) and x[0] == "h"]
+    return ('<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">On this page</h2><ol>' + "".join(f'<li><a href="#{anchor(h)}">{h}</a></li>' for h in heads) + "</ol></nav>") if len(heads) >= 4 else ""
 
 
 def body_html(items):
@@ -228,15 +239,22 @@ def body_html(items):
         if isinstance(x, str):
             out += f"<p>{x}</p>"
         elif x[0] == "h":
-            out += f"<h2>{x[1]}</h2>"
+            out += f'<h2 id="{anchor(x[1])}">{x[1]}</h2>'
+        elif x[0] == "code":
+            esc_ = x[2].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            out += f'<figure class="code"><figcaption>{x[1]}</figcaption><pre tabindex="0"><code>{esc_}</code></pre></figure>'
         else:
             out += '<ul class="dots">' + "".join(f"<li>{li}</li>" for li in x[1]) + "</ul>"
     return out
 
 
+def mins(a):
+    return max(1, round(words(a) / 220))
+
+
 def post_card(a, level="h3"):
     return (f'<li><a href="/blog/{a["slug"]}.html"><p class="topic">{a["topic"]}</p><{level}>{a["title"]}</{level}></a><p>{a["desc"]}</p>'
-            f'<p class="byline"><time datetime="{a["date"]}">{when(a["date"])}</time> &middot; {max(1, round(words(a) / 220))} min read</p></li>')
+            f'<p class="byline"><time datetime="{a["date"]}">{when(a["date"])}</time> &middot; {mins(a)} min read &middot; {a["status"].split(". ")[0].rstrip(".")}</p></li>')
 
 
 RSS_LINK = f'<link rel="alternate" type="application/rss+xml" title="Blog of {NAME}" href="/blog/feed.xml">'
@@ -255,7 +273,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 <div class="shot">{portrait(' fetchpriority="high"')}{INSTRUMENT}<span class="place">Lahore, Pakistan</span></div>
 </div></section>
 ''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Eight projects, from an HR system to an aircraft network lab. Play the video to see each one working.</p>{panels()}') + '''
-''' + section('<div class="bloghead"><h2>From my <em class="hi">blog</em></h2><a class="btn" href="/blog/">All posts</a></div><p class="lead">What I learn about cybersecurity, AI and software development while building these projects.</p><ul class="posts cards">' + "".join(post_card(a) for a in ARTICLES[:3]) + '</ul>') + '''
+''' + section('<div class="bloghead"><h2>Latest from the <em class="hi">blog</em></h2><a class="btn" href="/blog/">All posts</a></div><p class="lead">What I learn about cybersecurity, AI and software development while building these projects.</p><ul class="posts cards">' + "".join(post_card(a) for a in ARTICLES[:3]) + '</ul>') + '''
 <section class="sec route"><div class="in"><div><h2>Lahore to <em class="hi">Hungary and the USA</em></h2><p class="lead">I live in Lahore and work remotely with both. Hungary shares a good part of my working day, and my evening is morning on the US East Coast.</p>
 <dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div><div><dt>US East Coast</dt><dd data-tz="America/New_York">UTC-5</dd></div></dl></div>
 <canvas id="globe" role="img" aria-label="Globe showing routes from Lahore to Budapest and to the USA"></canvas></div></section>
@@ -303,30 +321,36 @@ for i, (key, c) in enumerate(CASES.items()):
 
 # ---------------------------------------------------------------- blog
 for i, a in enumerate(ARTICLES):
-    url, (img, alt) = f"/blog/{a['slug']}.html", a["image"]
+    url, (img, alt) = f"/blog/{a['slug']}.html", a.get("image", (None, None))
     proj, proj_url = a["project"]
+    repo = next((r for n, *_, r in PROJECTS if n == proj and r), None)
+    related = f'<a href="{proj_url}">{proj}</a>' + (f' &middot; <a href="{GH}/{repo}" rel="noopener">code on GitHub</a>' if repo else "")
+    fig = f'<figure class="fig">{shot(img, alt, chr(32) + "fetchpriority=" + chr(34) + "high" + chr(34))}</figure>' if img else ""
+    pics = ((f"/assets/img/{img}.webp", 1280, 720, alt),) if img else (SHARE,)
     newer, older = ARTICLES[i - 1] if i else None, ARTICLES[i + 1] if i + 1 < len(ARTICLES) else None
     nav = '<nav class="postnav" aria-label="More posts">' + (f'<a href="/blog/{newer["slug"]}.html"><span>Newer</span>{newer["title"]}</a>' if newer else "<span></span>") + (f'<a href="/blog/{older["slug"]}.html"><span>Older</span>{older["title"]}</a>' if older else "") + "</nav>"
     tags = '<ul class="tags">' + "".join(f"<li>{t}</li>" for t in [a["topic"], *a["tags"]]) + "</ul>"
     page(f"blog/{a['slug']}.html", f"{a['title']} | {NAME}", a["desc"],
          f'<article class="post"><header class="hero page"><canvas aria-hidden="true"></canvas><div class="in"><p class="hello"><a href="/blog/">Blog</a> &middot; {a["topic"]}</p><h1 class="display">{a["title"]}</h1>'
-         f'<p class="byline">By <a href="/about.html" rel="author">{NAME}</a> &middot; <time datetime="{a["date"]}">{when(a["date"])}</time> &middot; {max(1, round(words(a) / 220))} min read</p></div></header>'
-         + section(f'<figure class="fig">{shot(img, alt, chr(32) + "fetchpriority=" + chr(34) + "high" + chr(34))}</figure><div class="prose">{body_html(a["body"])}'
-                   f'<aside class="about-post"><img src="/assets/img/muhammad-abu-zar-qureshi.jpg" alt="" width="64" height="64" loading="lazy"><p>I am {NAME}, a software developer and IT manager in Lahore. I write about what I learn while building things. Related project: <a href="{proj_url}">{proj}</a>.</p></aside>{tags}</div>{nav}', True) + "</article>",
+         f'<p class="byline">By <a href="/about.html" rel="author">{NAME}</a> &middot; <time datetime="{a["date"]}">{when(a["date"])}</time> &middot; {mins(a)} min read</p><p class="status"><b>Status:</b> {a["status"]}</p></div></header>'
+         + section(f'{fig}<div class="prose">{toc(a["body"])}{body_html(a["body"])}'
+                   f'<p class="related"><b>Related:</b> {related}</p>'
+                   f'<aside class="about-post" aria-label="About the author"><img src="/assets/img/muhammad-abu-zar-qureshi.jpg" alt="{NAME}" width="72" height="72" loading="lazy"><div><p class="who"><a href="/about.html" rel="author">{NAME}</a></p><p>Software Developer / IT Manager, Lahore, Pakistan</p>'
+                   f'<p class="social"><a href="{LI}" rel="me noopener">{icon("linkedin")}LinkedIn</a><a href="{GH}" rel="me noopener">{icon("github")}GitHub</a></p></div></aside>{tags}</div>{nav}', True) + "</article>",
          ld={"@context": "https://schema.org", "@graph": [
              {"@type": "BlogPosting", "headline": a["title"], "description": a["desc"], "url": SITE + url, "mainEntityOfPage": SITE + url,
-              "datePublished": a["date"], "dateModified": a["date"], "image": f"{SITE}/assets/img/{img}.webp", "inLanguage": "en",
+              "datePublished": a["date"], "dateModified": a["date"], "image": SITE + pics[0][0], "inLanguage": "en",
               "articleSection": a["topic"], "keywords": ", ".join([a["topic"], *a["tags"]]), "wordCount": words(a),
-              "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/"},
+              "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/", "jobTitle": "Software Developer and IT Manager", "sameAs": [LI, GH]},
               "publisher": {"@type": "Person", "@id": SITE + "/#person", "name": NAME},
               "isPartOf": {"@type": "Blog", "@id": SITE + "/blog/#blog"}},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": SITE + "/blog/"}, {"@type": "ListItem", "position": 2, "name": a["title"], "item": SITE + url}]}]},
-         pics=((f"/assets/img/{img}.webp", 1280, 720, alt),), article=a)
+         pics=pics, article=a)
 
-groups = "".join(f'<section class="topic-group" aria-labelledby="t-{k}"><h2 id="t-{k}">{t}</h2><ul class="posts">' + "".join(post_card(a) for a in ARTICLES if a["topic"] == t) + "</ul></section>"
+groups = "".join(f'<section class="topic-group" aria-labelledby="t-{k}"><h2 id="t-{k}">{t}</h2><ul class="posts cards">' + "".join(post_card(a) for a in ARTICLES if a["topic"] == t) + "</ul></section>"
                  for k, t in enumerate(TOPICS) if any(a["topic"] == t for a in ARTICLES))
 page("blog/index.html", f"Blog | {NAME}", f"Blog of {NAME}: what I learn about cybersecurity, AI and software development, from building real projects.",
-     hero('My <em class="hi">blog</em>', "What I learn about cybersecurity, AI and software development while building real projects. Every post comes from my own work, with the code to check it.",
+     hero('My <em class="hi">blog</em>', "What I learn about cybersecurity, AI and software development while building real projects. Every post comes from my own work and says what is built and what is still in progress.",
           '<div class="btns"><a class="btn" href="/blog/feed.xml">RSS feed</a></div>')
      + section(f'<div class="blog"><nav class="topics" aria-label="Topics">' + "".join(f'<a href="#t-{k}">{t}</a>' for k, t in enumerate(TOPICS)) + f"</nav>{groups}</div>", True),
      ld={"@context": "https://schema.org", "@type": "Blog", "@id": SITE + "/blog/#blog", "name": f"Blog of {NAME}", "url": SITE + "/blog/", "inLanguage": "en",
@@ -351,6 +375,7 @@ def moved(path, to):
 
 
 moved("writing.html", "/blog/")
+moved("blog.html", "/blog/")
 moved("writing/packet-tracer-for-aircraft.html", "/blog/packet-tracer-for-aircraft.html")
 
 # ---------------------------------------------------------------- certificates
@@ -402,7 +427,8 @@ page("about.html", f"About {NAME}", f"About {NAME}, a software developer and IT 
 {shell_input("about", ("help", "projects", "experience", "skills", "contact", "cv"))}
 </div></div></section>
 ''' + section(f'<h2>Quick <em class="hi">answers</em></h2><div class="faq">{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}</div>', True),
-     ld={"@context": "https://schema.org", "@type": "ProfilePage", "url": SITE + "/about.html", "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": PERSON}, shell=False, pics=(FACE, SHARE), profile=True)  # this page already has the shell
+     ld={"@context": "https://schema.org", "@graph": [{"@type": "ProfilePage", "url": SITE + "/about.html", "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": PERSON},
+         {"@type": "FAQPage", "url": SITE + "/about.html", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}]}, shell=False, pics=(FACE, SHARE), profile=True)  # this page already has the shell
 
 # ---------------------------------------------------------------- contact and 404
 page("contact.html", f"Contact {NAME}", f"Contact {NAME}, software developer and IT manager in Lahore, Pakistan, by email or through LinkedIn and GitHub.",
