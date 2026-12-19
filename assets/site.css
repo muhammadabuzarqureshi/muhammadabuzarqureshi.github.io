@@ -236,3 +236,15 @@ footer{margin:0 clamp(8px,1.6vw,24px) clamp(8px,1.6vw,24px);background:var(--sur
 .about-post .social{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}.about-post .social a{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.95rem}
 .about-post .social svg{width:16px;height:16px;fill:currentColor}
 .blog .posts.cards{margin-top:0}
+.flow{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 34px;counter-reset:f}
+.flow li{position:relative;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);counter-increment:f}
+.flow li b{display:block;font-weight:760;margin-bottom:4px}.flow li b::before{content:counter(f) ". ";color:var(--signal-text)}
+.flow li span{display:block;font-size:.92rem;color:var(--muted);line-height:1.4}
+.flow li:not(:last-child)::after{content:"";position:absolute;top:50%;right:-26px;width:18px;height:2px;background:var(--signal-text)}
+.flow li:not(:last-child)::before{content:"";position:absolute;top:calc(50% - 4px);right:-27px;border:5px solid transparent;border-left:6px solid var(--signal-text);border-right:0}
+.flow li:nth-child(4n)::after,.flow li:nth-child(4n)::before{display:none}
+.flow li:last-child{border-color:var(--signal-text)}
+@media(max-width:720px){.flow{grid-template-columns:minmax(0,1fr);gap:22px}
+.flow li:not(:last-child)::after{top:auto;bottom:-18px;right:auto;left:28px;width:2px;height:14px}
+.flow li:not(:last-child)::before{top:auto;bottom:-22px;right:auto;left:24px;border:5px solid transparent;border-top:6px solid var(--signal-text);border-bottom:0}
+.flow li:nth-child(4n)::after,.flow li:nth-child(4n)::before{display:block}}

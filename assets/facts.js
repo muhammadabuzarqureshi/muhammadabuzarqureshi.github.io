@@ -73,6 +73,12 @@ window.FACTS = {
    "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys."
   ],
   [
+   "Past AI Frame",
+   "Python, GitHub Actions, Gemini, edge-tts, FFmpeg, YouTube Data API",
+   "/projects/past-ai-frame.html",
+   "A YouTube history channel that runs itself, in English and Urdu. Every day, with no click from me, it writes a script, voices it, draws the pictures, renders a Short, writes the title, description and tags, and schedules the upload."
+  ],
+  [
    "Achivex Search",
    "Node.js, Express, Cheerio, Ollama",
    "https://github.com/muhammadabuzarqureshi/achivex-search-engine",

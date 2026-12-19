@@ -202,7 +202,7 @@ def panels():
             live = f'<a href="{LIVE[name]}">Try it</a>' if name in LIVE else ""
             links = f'<a href="/projects/{CASE_OF[name]}.html">How {name} works</a>' + live + (f'<a href="{GH}/{repo}" rel="noopener" aria-label="Code for {name} on GitHub">Code</a>' if repo else "")
         art = shot(img, "", ' class="art" loading="lazy"')
-        out += (f'<article class="pj{" on" if i == 0 else ""}">{media(name, art)}<button class="open" type="button" aria-label="Show {name} and play its video"><span>{name}</span></button>'
+        out += (f'<article class="pj{" on" if i == 0 else ""}">{media(name, art)}<button class="open" type="button" aria-label="Show {name}{' and play its video' if name in VIDEOS else ''}"><span>{name}</span></button>'
                 f'<div class="info"><h3>{name}</h3><p>{text}</p><p class="stack">{stack}</p><div class="go2">{links}</div></div></article>')
     return f'<div class="panels">{out}</div>'
 
@@ -272,7 +272,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 {available}<div class="btns"><a class="btn go" href="/projects.html">View projects</a><a class="btn" href="/contact.html">Get in touch</a><a class="btn" href="/cv.html">CV</a></div></div>
 <div class="shot">{portrait(' fetchpriority="high"')}{INSTRUMENT}<span class="place">Lahore, Pakistan</span></div>
 </div></section>
-''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Eight projects, from an HR system to an aircraft network lab. Play the video to see each one working.</p>{panels()}') + '''
+''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Nine projects, from an HR system to an aircraft network lab and a YouTube channel that runs itself. Play the video to see each one working.</p>{panels()}') + '''
 ''' + section('<div class="bloghead"><h2>Latest from the <em class="hi">blog</em></h2><a class="btn" href="/blog/">All posts</a></div><p class="lead">What I learn about cybersecurity, AI and software development while building these projects.</p><ul class="posts cards">' + "".join(post_card(a) for a in ARTICLES[:3]) + '</ul>') + '''
 <section class="sec route"><div class="in"><div><h2>Lahore to <em class="hi">Hungary and the USA</em></h2><p class="lead">I live in Lahore and work remotely with both. Hungary shares a good part of my working day, and my evening is morning on the US East Coast.</p>
 <dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div><div><dt>US East Coast</dt><dd data-tz="America/New_York">UTC-5</dd></div></dl></div>
@@ -281,8 +281,8 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
      ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": {"@id": SITE + "/#person"}}, PERSON]}, pics=(SHARE, FACE), profile=True)
 
 # ---------------------------------------------------------------- projects
-page("projects.html", f"Projects | {NAME}", f"Projects by {NAME}: Rosta, CyberSim, IFF-Sentinel, Service CRM, PackFocus-Bot, Jarvis, NullPath and Achivex Search, plus client and company work.",
-     hero('My <em class="hi">projects</em>', "An HR system, an aircraft network lab, security tools, AI assistants and a search engine. The code for six of them is on GitHub, and CyberSim runs in your browser.")
+page("projects.html", f"Projects | {NAME}", f"Projects by {NAME}: Rosta, CyberSim, IFF-Sentinel, Service CRM, PackFocus-Bot, Jarvis, NullPath, Past AI Frame and Achivex Search, plus client and company work.",
+     hero('My <em class="hi">projects</em>', "An HR system, an aircraft network lab, security tools, AI assistants and a search engine. The code for six of them is on GitHub, and four run in your browser.")
      + section(f'<h2>Main <em class="hi">projects</em></h2>{panels()}', True)
      + section(f'<h2>Work for <em class="hi">companies</em></h2><p class="lead">This code is private, so here is what each job covers.</p>{rows(COMPANY_WORK)}', True)
      + section(f'<h2>Private <em class="hi">automation</em></h2>{rows(PRIVATE_WORK)}', True))
@@ -302,6 +302,8 @@ for i, (key, c) in enumerate(CASES.items()):
     code = f'<a class="btn go" href="{GH}/{repo}" rel="noopener">View the code</a>' if repo else ""
     if name in LIVE:
         code = f'<a class="btn go" href="{LIVE[name]}">Try it in your browser</a>' + code
+    code += "".join(f'<a class="btn{" go" if not code and not k else ""}" href="{u}" rel="noopener">{t}</a>' for k, (t, u) in enumerate(c.get("links", [])))
+    flow = ('<ol class="flow" aria-label="How a video is made">' + "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in c["flow"]) + "</ol>") if "flow" in c else ""
     nxt = list(CASES)[(i + 1) % len(CASES)]
     facts = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in c["facts"])
     steps = "".join(f"<li>{s}</li>" for s in c["steps"])
@@ -311,7 +313,7 @@ for i, (key, c) in enumerate(CASES.items()):
          hero(name, c["lead"], f'<div class="btns">{code}<a class="btn" href="/projects.html">All projects</a></div>')
          + section(figure(*c["figure"], ' fetchpriority="high"', name) + f'<dl class="facts">{facts}</dl>', True)
          + section(f'''<div class="case"><h2>The <em class="hi">problem</em></h2><div><p>{c["problem"]}</p></div>
-<h2>How it <em class="hi">works</em></h2><ol class="steps">{steps}</ol>
+<h2>How it <em class="hi">works</em></h2><div>{flow}<ol class="steps">{steps}</ol></div>
 <h2>How it's <em class="hi">tested</em></h2><div>{proof}</div>
 <h2>What it <em class="hi">can't do</em></h2><ul class="dots">{limits}</ul></div>
 <div class="btns"><a class="btn" href="/projects/{nxt}.html">Next: {CASES[nxt]["name"]}</a></div>''', True),
@@ -439,7 +441,7 @@ page("404.html", f"Page not found | {NAME}", "This page does not exist.", hero('
 # ---------------------------------------------------------------- CV (standalone, made to print on A4)
 cv_jobs = "".join(f'<div class="j"><h3>{t}</h3><p class="o">{o} | <b>{d}</b></p><ul>{"".join(f"<li>{p}</li>" for p in pts)}</ul></div>' for t, o, d, _, _, _, pts in JOBS)
 cv_projects = "".join(f'<div class="j"><h3><a href="{f'{GH}/{r}' if r else f'{SITE}/projects/{CASE_OF[n]}.html'}">{n}</a></h3><p class="o">{s}</p><p>{d}</p></div>' for n, _, d, s, r in PROJECTS[:3])
-cv_projects += f'<p><strong>Also:</strong> a CRM for a repair company (Python, React), PackFocus-Bot (Node.js), Jarvis (Python, React), NullPath (Rust) and Achivex Search (JavaScript)</p>'
+cv_projects += f'<p><strong>Also:</strong> a CRM for a repair company (Python, React), PackFocus-Bot (Node.js), Jarvis (Python, React), NullPath (Rust), Achivex Search (JavaScript) and Past AI Frame, an automated YouTube channel in English and Urdu (Python, GitHub Actions, Gemini)</p>'
 cv_projects += "".join(f"<p><strong>{a}:</strong> {c}</p>" for a, _, c in (COMPANY_WORK[2], *PRIVATE_WORK))
 cv_edu = "".join(f'<div class="j"><h3>{a}</h3><p class="o">{b} | <b>{c}</b></p></div>' for a, b, c in EDUCATION)
 cv_certs = "".join(f'<li><a href="{l}">{t}</a>, {i}, {d}</li>' for t, i, d, l, *_ in FEATURED[:4]) + f'<li>Ethical Hacking Essentials, EC-Council, Jun 2024</li><li><a href="{CERTS_LI}">All {CERT_COUNT} certificates on LinkedIn</a></li>'

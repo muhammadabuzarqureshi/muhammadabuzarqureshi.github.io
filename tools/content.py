@@ -37,6 +37,7 @@ PROJECTS = [
     ("PackFocus-Bot", "packfocus", "A website chat assistant for packaging companies. Customers upload a logo, see it on a box and ask for a quote. If one AI provider fails, it switches to another.", "Node.js, Gemini, OpenRouter, Edge-TTS", "PackFocus-Bot"),
     ("Jarvis", "jarvis", "A personal AI assistant that runs AI models on your own computer. It switches between local models for code, reasoning and chat, and comes with a web interface and installers.", "Python, React, Vite, Ollama", "jarvis-ai-system"),
     ("NullPath", None, "An experimental encrypted channel that hides message sizes. Every message becomes envelopes of exactly 1,024 bytes, and each real one is sent among decoys.", "Rust, C bindings", "NullPath"),
+    ("Past AI Frame", "past-ai-frame", "A YouTube history channel that runs itself, in English and Urdu. Every day, with no click from me, it writes a script, voices it, draws the pictures, renders a Short, writes the title, description and tags, and schedules the upload.", "Python, GitHub Actions, Gemini, edge-tts, FFmpeg, YouTube Data API", None),
     ("Achivex Search", "achivex", "A search engine with its own crawler and index. It ranks pages by term frequency, checks them for SEO problems, and includes an AI agent.", "Node.js, Express, Cheerio, Ollama", "achivex-search-engine"),
 ]
 
@@ -55,7 +56,6 @@ COMPANY_WORK = [
 
 PRIVATE_WORK = [
     ("AI automation systems", "Private projects", "Hungarian and personal projects, including youtube_autopilot, EGOM24-News-Publisher and ai-agent."),
-    ("Automated YouTube channels", "Personal project", "A daily workflow, run from Git, that writes scripts, generates videos and schedules them using AI services."),
 ]
 
 # title, organisation, dates, first month, month after the last, current, points.
@@ -123,6 +123,29 @@ MAN = [
 
 # Project pages, at /projects/<key>.html. Facts come from each repository's README.
 CASES = {
+    "past-ai-frame": {
+        "name": "Past AI Frame",
+        "lead": "An automated YouTube history channel. Once a day, a Git repository writes, voices, renders and schedules a new Short, in English and Urdu, without anyone clicking anything.",
+        "facts": [("Built with", "Python, GitHub Actions"), ("AI", "Gemini, edge-tts voices"), ("Channels", "English and Urdu"), ("Code", "Private")],
+        "figure": ("past-ai-frame", "Past AI Frame channel banner: pyramids, the Colosseum, Petra and a pagoda under the words Lost history, a new Short every day", "The channel banner. Every Short is made by the pipeline."),
+        "links": [("English channel", "https://www.youtube.com/@pastaiframe"), ("Urdu channel", "https://www.youtube.com/@pastaiframeurdu")],
+        "problem": "Making a short video every day by hand takes hours: research, script, voice, pictures, editing, title, tags and upload. I wanted to see how much of that a free, scheduled pipeline could do on its own, and to be honest about what it achieves.",
+        "flow": [("Schedule", "GitHub Actions starts a run"), ("Script", "Gemini writes a new history story"), ("Voice", "edge-tts reads it"), ("Pictures", "Gemini draws each scene"), ("Render", "Python and FFmpeg make the Short"), ("Details", "Title, description and tags"), ("Upload", "YouTube API schedules it"), ("Learn", "Analytics guide the next pick")],
+        "steps": ["GitHub Actions starts the run on a schedule. Nothing runs on my computer.",
+                  "Gemini picks a history topic that has not been used and writes a short script with a hook. Without a key, backup scripts are used.",
+                  "A free edge-tts neural voice reads it. Gemini draws a 9:16 picture for each line, with openly licensed archive images from Openverse and Wikimedia Commons as a fallback.",
+                  "Python draws every frame, with captions timed to each word, and FFmpeg turns them into an MP4.",
+                  "The pipeline writes the title, description and tags, uploads the Short through the YouTube Data API, schedules it, and adds captions, playlists and a first comment.",
+                  "An Urdu version is translated, voiced and rendered for the second channel. Each week, a longer 16:9 documentary is built too.",
+                  "Before choosing the next topic, it reads views and watch time from YouTube Analytics and leans towards the history eras and voices that do better."],
+        "result": ["The pipeline runs every day without a manual click. The table shows the honest numbers on 19 December 2026, two months after the first run.",
+                   "Most recent Shorts get about 5 to 20 views. The best one so far reached 1.1K. The engineering works, and the channels are still small."],
+        "table": (["Channel", "Subscribers", "Videos"], [["English", "46", "About 200"], ["Urdu", "3", "33"]]),
+        "limits": ["The views are low. Automation makes videos, but it does not make people watch them.",
+                   "The YouTube API's daily quota limits how many videos can be uploaded each day.",
+                   "The scripts and pictures are made by AI, so a history detail can be wrong or a picture can be inaccurate.",
+                   "The code is private."],
+    },
     "rosta": {
         "name": "Rosta",
         "lead": "An HR system for Hungarian companies that covers the whole job, from the first CV to payday.",
@@ -381,33 +404,36 @@ ARTICLES = [
     },
     {
         "slug": "automating-a-youtube-channel",
-        "status": "Running since October 2026. The code is private.",
+        "status": "Running every day since October 2026, in English and Urdu. The code is private.",
         "title": "Automating a YouTube channel end-to-end with free AI APIs",
-        "desc": "A history Shorts channel that writes, voices, renders and uploads its own videos on GitHub Actions. How each step works, what it learns from analytics, and honest numbers after two months.",
+        "desc": "How I built Past AI Frame, a history Shorts channel in English and Urdu that writes, voices, renders and schedules its own videos on GitHub Actions, and its honest numbers after two months.",
         "date": "2026-12-19",
         "topic": "AI",
         "tags": ["Python", "GitHub Actions", "Gemini", "Automation"],
-        "project": ("Private automation", "/projects.html"),
+        "project": ("Past AI Frame", "/projects/past-ai-frame.html"),
+        "image": ("past-ai-frame", "Past AI Frame channel banner: ancient landmarks under the words Lost history, a new Short every day"),
         "body": [
-            "Since 19 October 2026, one of my YouTube channels, a history Shorts channel, has run itself. GitHub Actions writes, renders and uploads its videos on a schedule. This post is about the engineering and the real numbers. It makes no claims about income.",
+            'Since 19 October 2026, my history Shorts channel <a href="https://www.youtube.com/@pastaiframe" rel="noopener">Past AI Frame</a> has run itself, and its <a href="https://www.youtube.com/@pastaiframeurdu" rel="noopener">Urdu twin</a> followed. A Git repository writes, renders and schedules the videos every day, with no click from me. This post is about the engineering and the real numbers. It makes no claims about income.',
             ("h", "One run, start to finish"),
             ("ul", ["<b>Script.</b> Gemini writes a short history script with a hook and a loop back to the start. A history file makes sure no topic is used twice. Without an API key, it uses backup scripts.",
                     "<b>Voice.</b> A neural voice from edge-tts reads the script.",
                     "<b>Pictures.</b> Gemini draws a 9:16 image for each line. If that fails, openly licensed archive images from Openverse and Wikimedia Commons are used instead.",
                     "<b>Render.</b> Python draws every frame, with captions timed to each word, a zoom every few seconds and the text kept inside the phone-safe area, and FFmpeg turns them into an MP4.",
-                    "<b>Upload.</b> The YouTube Data API uploads the video, then adds captions, playlists and a first comment."]),
-            "A second workflow builds a longer 16:9 documentary each week, with chapters and its own thumbnail.",
+                    "<b>Details.</b> The pipeline writes the title, description and tags itself.",
+                    "<b>Upload.</b> The YouTube Data API uploads and schedules the video, then adds captions, playlists and a first comment."]),
+            "For the Urdu channel, each Short is translated, checked that the meaning did not change, voiced and rendered again with Urdu captions. A second workflow builds a longer 16:9 documentary each week, with chapters and its own thumbnail.",
             ("h", "Built around free tools"),
             "GitHub Actions runs everything, so there is no server. edge-tts, FFmpeg, Openverse and Wikimedia Commons are free, and the AI work goes through Gemini's API. Keys live in GitHub's encrypted secrets, never in the code.",
             ("h", "It learns, a little"),
             "Every run reads views and the average share of each video watched from YouTube Analytics. It scores each history era and each voice, and leans towards the ones that do better. 40% of its picks ignore those scores, so it keeps trying new things instead of repeating one winner.",
             ("h", "Honest results"),
-            "On 19 December 2026, two months in, the channel had 151 uploaded Shorts, 46 subscribers and 20,150 views in total. That is a working pipeline, not a success story yet.",
+            ("ul", ["<b>English channel:</b> 46 subscribers and about 200 videos.", "<b>Urdu channel:</b> 3 subscribers and 33 videos.", "<b>Views:</b> most recent Shorts get about 5 to 20 views. The best one so far reached 1.1K."]),
+            "Those are the numbers on 19 December 2026, two months in. The pipeline works every day. The audience is still small, and automation alone does not change that.",
             ("h", "What surprised me"),
             ("ul", ["<b>Schedules drift.</b> GitHub often starts scheduled runs hours late. So each run uploads ahead into the next empty slot, and YouTube publishes at fixed times.",
                     "<b>Quotas are the real limit.</b> The YouTube API quota caps uploads per day. The log regularly shows the limit reached, so the pipeline skips and tries again later instead of failing.",
                     "<b>Every outside service fails sometimes.</b> Each step that depends on one has a fallback, so a bad day for one service does not stop the video."]),
-            'The code is private. It is listed with my other <a href="/projects.html">private automation</a> work.',
+            'The code is private. See <a href="/projects/past-ai-frame.html">how Past AI Frame works</a>, with a diagram of the pipeline.',
         ],
     },
     {
