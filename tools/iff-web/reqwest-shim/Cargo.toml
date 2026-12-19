@@ -1,0 +1,19 @@
+[package]
+name = "reqwest"
+version = "0.13.999"
+edition = "2021"
+publish = false
+description = "The part of reqwest's blocking API that IFF-Sentinel uses, sending requests to the page instead of the network."
+
+[dependencies]
+http = "1"
+url = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+base64 = "0.22"
+
+[features]
+blocking = []
+form = []
+json = []

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Try IFF-Sentinel: attack a weak login server and fix it</title>
+<meta name="description" content="Run IFF-Sentinel's 14 real login and API key checks, compiled for the browser, against a deliberately weak demo server. Close its holes one by one and run them again.">
+<meta name="author" content="Muhammad Abu Zar Qureshi">
+<link rel="canonical" href="https://muhammadabuzarqureshi.github.io/iff-sentinel/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Try IFF-Sentinel in your browser">
+<meta property="og:description" content="Attack a weak login server with IFF-Sentinel's 14 real checks, then fix it.">
+<meta property="og:url" content="https://muhammadabuzarqureshi.github.io/iff-sentinel/">
+<meta property="og:image" content="https://muhammadabuzarqureshi.github.io/assets/img/share.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/try.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the demo</a>
+<header class="tbar"><h1>IFF-Sentinel</h1><p class="by">by <a href="/" rel="author">Muhammad Abu Zar Qureshi</a></p><a class="back" href="/projects/iff-sentinel.html">How it works</a></header>
+<main id="main" class="wrap">
+  <p class="intro">IFF-Sentinel attacks your own login server and tells you what gets through. Here its <b>14 real checks</b>, written in Rust and compiled for your browser, attack a <b>deliberately weak demo server</b> that runs inside this page. Run them, close a hole, and run them again.</p>
+
+  <div class="lab">
+    <section class="card holes" aria-labelledby="holes-h">
+      <h2 id="holes-h">1. The demo server</h2>
+      <p class="muted small">10 holes, the same as in IFF-Sentinel's demo server. Tick one to close it.</p>
+      <div class="row presets"><button class="btn small" id="open-all" type="button">Open every hole</button><button class="btn small" id="fix-all" type="button">Close every hole</button></div>
+      <ul id="hole-list"></ul>
+    </section>
+
+    <section class="card results" aria-labelledby="results-h">
+      <h2 id="results-h">2. Attack it</h2>
+      <div class="row"><button class="btn go" id="run" type="button" disabled>Loading the checks…</button><p id="progress" class="muted" aria-live="polite"></p></div>
+      <p class="pills" id="pills" hidden><span class="pill pass"><b id="n-pass">0</b> passed</span><span class="pill fail"><b id="n-fail">0</b> got through</span><span class="pill error"><b id="n-error">0</b> could not be checked</span><span class="muted" id="n-req"></span></p>
+      <ol id="result-list" class="list"></ol>
+    </section>
+  </div>
+
+  <section class="card traffic" aria-labelledby="traffic-h">
+    <h2 id="traffic-h">3. What the checks sent</h2>
+    <p class="muted small">Every request of the last run, with the demo server's answer.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Requests of the last run"><table><thead><tr><th scope="col">Check</th><th scope="col">Request</th><th scope="col">Answer</th></tr></thead><tbody id="traffic"><tr><td colspan="3" class="muted">Run the checks to see the requests.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="about-h">
+    <h2 id="about-h">What is real here</h2>
+    <ul class="dots">
+      <li>The 14 checks and their verdicts are IFF-Sentinel's own code, unchanged. With every hole open or every hole closed, they give the same results as the saved runs in the repository.</li>
+      <li>The browser has no threads, so the rate limit check sends its 20 requests one after another instead of eight at a time. The verdict code is the same.</li>
+      <li>The demo server is IFF-Sentinel's Python demo server, rebuilt in JavaScript. Nothing leaves your browser, and these checks cannot reach any other site.</li>
+      <li>The explanations are IFF-Sentinel's built-in text. The AI opinions were written by Qwen2.5-Coder 7B on my own computer in a saved run; there is no AI on this page.</li>
+    </ul>
+    <p class="row links"><a class="btn small" href="https://github.com/muhammadabuzarqureshi/IFF-Sentinel" rel="noopener">The code on GitHub</a><a class="btn small" href="/projects/iff-sentinel.html">How IFF-Sentinel works</a></p>
+  </section>
+</main>
+<noscript><p class="wrap">This demo runs IFF-Sentinel in your browser and needs JavaScript.</p></noscript>
+</body>
+</html>

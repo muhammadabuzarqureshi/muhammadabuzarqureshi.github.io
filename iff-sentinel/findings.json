@@ -1,0 +1,72 @@
+{
+ "oauth_state_replay": {
+  "title": "A login callback can be used twice",
+  "explanation": "The server accepted the same callback address a second time. Somebody who finds an old callback address, for example in the browser history or a log, can use it again.",
+  "recommendation": "Save each state value on the server with the browser session that asked for it. Delete it as soon as it is used and refuse any callback whose state is unknown. Authorization codes must also work only once.",
+  "ai": "The server did not remember the state value, allowing the same callback to be accepted multiple times. An attacker could use this to replay the login callback and gain unauthorized access.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "oauth_pkce_stripping": {
+  "title": "The PKCE verifier is not checked",
+  "explanation": "The server gave out tokens without the right code_verifier. PKCE exists to protect a stolen authorization code, and without this check a stolen code is enough to log in.",
+  "recommendation": "Save the code_challenge with the authorization code. At the token endpoint, require code_verifier and compare BASE64URL(SHA256(code_verifier)) with the saved challenge before giving out tokens.",
+  "ai": "The server did not check the code_verifier, allowing unauthorized access with a valid code.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "oauth_redirect_uri_manipulation": {
+  "title": "Codes can be sent to an unknown website",
+  "explanation": "The server sent the user, with the authorization code, to an address that is not registered. An attacker can send a login link that delivers the victim's code to their own website.",
+  "recommendation": "Compare redirect_uri with the registered addresses as exact text. Do not allow wildcards or partial matches, and show an error page instead of redirecting when it does not match.",
+  "ai": "The server accepted an unknown redirect URI, allowing attackers to redirect users to malicious sites.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "oauth_token_leakage_referrer": {
+  "title": "The callback address can leak to other websites",
+  "explanation": "The callback page has the authorization code in its address and lets the browser tell other websites that address. A link, image or script from another site on that page can reveal the code.",
+  "recommendation": "Send 'Referrer-Policy: no-referrer' on the callback page, and redirect to a clean address as soon as the code is used.",
+  "ai": "The server sets 'Referrer-Policy: unsafe-url', which can leak the callback URL to other sites, potentially revealing the OAuth token.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "oauth_refresh_token_reuse": {
+  "title": "An old refresh token still works",
+  "explanation": "The server gave a new refresh token but still accepts the old one. A stolen refresh token stays useful for a long time and nobody notices.",
+  "recommendation": "Make each refresh token work once. If an old one is used again, cancel all tokens that came from the same login.",
+  "ai": "The server allowed the same refresh token to be used again, which could be exploited by an attacker to gain unauthorized access.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "oauth_id_token_validation": {
+  "title": "Forged ID tokens are accepted",
+  "explanation": "The server accepted an ID token that was changed after it was signed. Anyone can write a token with another person's user ID and log in as them.",
+  "recommendation": "Check the signature with the provider's public keys using a fixed list of allowed algorithms, never 'none'. Then check iss, aud and exp.",
+  "ai": "The server did not check the signature of the ID token, allowing attackers to create and use forged tokens. An attacker could impersonate any user or use a token with a broken signature to gain unauthorized access.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "api_key_scope_escalation": {
+  "title": "A read-only key can write",
+  "explanation": "The server accepted a write request with a key that may only read. Anyone who has a read-only key can change data.",
+  "recommendation": "Save the allowed actions with each key and check them on the server before every request that changes something.",
+  "ai": "The server allowed a read-only API key to write data, which could lead to unauthorized modifications.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "api_key_rate_limiting": {
+  "title": "There is no limit on requests",
+  "explanation": "The server answered a fast series of requests without slowing it down. An attacker can try many keys or overload the server.",
+  "recommendation": "Count requests per key and per address and answer 429 with a Retry-After header when there are too many.",
+  "ai": "The server did not limit the rate of requests, allowing 20 requests in a short period. An attacker could exploit this to perform a denial of service by overwhelming the server with requests.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "session_csrf_missing": {
+  "title": "Other websites can send requests for the user",
+  "explanation": "The server accepted a change that came from another website. A page the user visits can change their account without them knowing.",
+  "recommendation": "Require a CSRF token, or check the Origin header, on every request that changes something. Also set SameSite=Lax or Strict on the session cookie.",
+  "ai": "The server did not check for a CSRF token, allowing an attacker to change a user's email from another website.",
+  "model": "qwen2.5-coder:7b"
+ },
+ "session_logout_invalidation": {
+  "title": "Logging out does not end the session",
+  "explanation": "The session still worked after logout. A stolen session cookie stays useful even when the user logs out.",
+  "recommendation": "Delete the session on the server at logout. Clearing the cookie in the browser is not enough.",
+  "ai": "The server did not invalidate the session on the server side after logout, allowing the old session to be used. An attacker could use this to access protected pages without logging in again.",
+  "model": "qwen2.5-coder:7b"
+ }
+}

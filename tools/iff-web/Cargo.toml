@@ -1,0 +1,29 @@
+# Runs IFF-Sentinel's own 14 checks in the browser for the "Try it" page, against a demo server
+# that lives in the page (iff-sentinel/server.js). Build:
+#   cargo build --release --target wasm32-wasip1, then copy the .wasm to /iff-sentinel/.
+[package]
+name = "iff-web"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+probe-engine = { git = "https://github.com/muhammadabuzarqureshi/IFF-Sentinel", rev = "bba4a07a9403ebec0566a2e4ef8b0f843054b84b" }
+reqwest = "0.13"
+serde_json = "1"
+toml = "1"
+
+# A browser has no sockets, so reqwest is replaced by a small crate with the same calls,
+# which hands each request to the page.
+[patch.crates-io]
+reqwest = { path = "reqwest-shim" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

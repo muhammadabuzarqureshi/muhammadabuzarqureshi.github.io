@@ -8,7 +8,7 @@ EMAIL = "abuzarq66@gmail.com"
 CERTS_LI = LI + "/details/certifications/"
 
 NAV = [("/", "Home"), ("/projects.html", "Projects"), ("/certificates.html", "Certificates"), ("/experience.html", "Experience"),
-       ("/skills.html", "Skills"), ("/writing.html", "Writing"), ("/about.html", "About"), ("/contact.html", "Contact")]
+       ("/skills.html", "Skills"), ("/blog/", "Blog"), ("/about.html", "About"), ("/contact.html", "Contact")]
 
 ROLE = "Backend and AI developer"
 
@@ -44,7 +44,7 @@ PROJECTS = [
 VIDEOS = {"Rosta": ("rosta", 30), "CyberSim": ("cybersim", 29), "Service CRM": ("service-crm", 24), "IFF-Sentinel": ("iff-sentinel", 23), "NullPath": ("nullpath", 22), "Jarvis": ("jarvis", 22), "PackFocus-Bot": ("packfocus", 28), "Achivex Search": ("achivex", 21)}
 
 # Projects you can try in the browser
-LIVE = {"CyberSim": "/cybersim/"}
+LIVE = {"CyberSim": "/cybersim/", "IFF-Sentinel": "/iff-sentinel/", "NullPath": "/nullpath/", "Achivex Search": "/achivex/"}
 
 COMPANY_WORK = [
     ("AI for Hungarian law", "Kiss Péter Pál E.V.", "Architecture, backend logic and API integration for AI software related to Hungarian law."),
@@ -245,13 +245,137 @@ CASES = {
     },
 }
 
-# Articles: one page each under /writing/. A string is a paragraph, ("h", text) a heading, ("ul", [...]) a list.
+# Blog posts: one page each under /blog/. Newest first. Every fact comes from a real run or the
+# project's own code and README. A string is a paragraph, ("h", text) a heading, ("ul", [...]) a list.
+TOPICS = ["Cybersecurity", "AI", "Software development"]
+
 ARTICLES = [
+    {
+        "slug": "rust-security-tools-in-the-browser",
+        "title": "Running my Rust security tools in the browser",
+        "desc": "How I compiled NullPath and IFF-Sentinel to WebAssembly without changing their code, the three problems on the way, and how I proved the browser versions give the same answers.",
+        "date": "2026-12-19",
+        "topic": "Software development",
+        "tags": ["Rust", "WebAssembly", "Testing"],
+        "project": ("IFF-Sentinel", "/projects/iff-sentinel.html"),
+        "image": ("try-iff", "IFF-Sentinel running in the browser: the demo server's holes on the left, the results of the 14 checks on the right"),
+        "body": [
+            "My portfolio runs on GitHub Pages, which can only send files to the browser. Two of my projects are Rust programs: NullPath, an encrypted channel, and IFF-Sentinel, which attacks login servers. I wanted visitors to try both without installing anything, using the real code, not a mock-up.",
+            "The rule I set myself: the project code stays unchanged. Only a thin bridge between the browser and the Rust library is new.",
+            ("h", "Problem 1: there is no clock"),
+            "The first build of NullPath compiled, then stopped the moment a message arrived. The reason was its replay protection, which notes when each message was seen. In the plain WebAssembly target, asking Rust's standard library for the time stops the program.",
+            "The fix was to build for WASI instead, a standard set of system calls for WebAssembly. NullPath then needed only six of them: the clock, random bytes, environment variables, writing output and exiting. The page provides each one in a few lines, backed by the browser's own clock and crypto.getRandomValues.",
+            ("h", "Problem 2: there is no network"),
+            "IFF-Sentinel sends its attacks with reqwest, a Rust HTTP library that needs sockets. A browser page has none, and the attacks should not leave the page anyway: they go to a deliberately weak demo server.",
+            "So I wrote a small crate called reqwest with the same calls IFF-Sentinel uses: a client, requests with headers, forms and JSON, and responses. Instead of the network, it hands each request to the page, where a JavaScript copy of IFF-Sentinel's demo server answers it. Cargo's patch feature swaps it in without touching IFF-Sentinel. One detail cost me a build: Cargo ignored my crate until it declared the same feature names as the real reqwest.",
+            ("h", "Problem 3: there are no threads"),
+            "IFF-Sentinel's rate limit check sends its burst of 20 requests from eight threads. The browser build has none. That check alone is replaced with a version that sends the same requests one after another, then calls IFF-Sentinel's own verdict function. The page says so.",
+            ("h", "Proving it still gives the same answers"),
+            "A port is only useful if it behaves like the original, so each one has a test that compares the two:",
+            ("ul", ["<b>IFF-Sentinel:</b> with every hole open, the browser version gives the same 14 verdicts as the run saved in the repository: 4 passed, 10 failed. With every hole closed, all 14 pass, as in the saved run. Closing any one hole changes exactly one check, its own.",
+                    "<b>NullPath:</b> 400 messages each way arrive intact. A replayed message and a changed byte in the real envelope are refused, a changed decoy is ignored, and the real envelope lands in each position about equally often.",
+                    "<b>Achivex Search,</b> my search engine, is JavaScript, so its index and SEO audit moved to the browser directly. On eight pages of this site, the browser version and the real server gave the same titles, text, SEO scores and search scores, with no differences at all."]),
+            "The two WebAssembly files are about 180 KB for NullPath and 700 KB for IFF-Sentinel.",
+            ("h", "Try them"),
+            'All three run on this site: <a href="/iff-sentinel/">IFF-Sentinel</a>, <a href="/nullpath/">NullPath</a> and <a href="/achivex/">Achivex Search</a>. The bridges are in this site\'s <a href="https://github.com/muhammadabuzarqureshi/muhammadabuzarqureshi.github.io/tree/main/tools" rel="noopener">tools folder</a>.',
+        ],
+    },
+    {
+        "slug": "what-14-login-attacks-taught-me",
+        "title": "What 14 login attacks taught me about testing security",
+        "desc": "IFF-Sentinel attacks a running login server instead of reading its code. Why I built it that way, the rule that stops false passes, and the 10 mistakes its demo server makes.",
+        "date": "2026-12-19",
+        "topic": "Cybersecurity",
+        "tags": ["OAuth", "API keys", "Sessions", "Rust"],
+        "project": ("IFF-Sentinel", "/projects/iff-sentinel.html"),
+        "image": ("iff-sentinel", "IFF-Sentinel report viewer: 4 checks passed and 10 failed"),
+        "body": [
+            "Login code can look right, pass its unit tests, and still let the wrong person in. Most of the mistakes I have seen are not in one line of code. They are in how the pieces work together: a token that is checked but never expires, a logout that only clears the browser.",
+            "So IFF-Sentinel does not read code. It asks the running server, the way an attacker would, and reports what gets through.",
+            ("h", "The 14 checks"),
+            ("ul", ["<b>OAuth login (6):</b> a callback used twice, a code exchanged without its PKCE secret, an unknown return address, a callback address leaking to other sites, an old refresh token used again, and forged ID tokens, including one with no signature at all.",
+                    "<b>API keys (4):</b> a read-only key that can write, a key that is easy to guess, error messages that reveal internals, and no limit on bursts of requests.",
+                    "<b>Sessions (4):</b> a session planted before login that still works after it, another website changing a logged-in user's data, guessable session IDs, and a logout that does not end the session on the server."]),
+            ("h", "The rule that matters most"),
+            "A naive security check has a quiet flaw: a server that refuses every request looks perfectly secure. Every attack is refused, so every check passes.",
+            "Now a check may only say PASS after it has seen the normal request work. Then the attack must be clearly refused, with a status such as 401 or 403. A 404 or a server error proves nothing, so it becomes ERROR, not PASS. A server that answers everything with an error gets no passes at all.",
+            ("h", "A practice target with 10 holes"),
+            "To show the checks working, IFF-Sentinel ships a small demo server with 10 marked security holes. With the holes open, 4 checks pass and 10 fail. With them closed, all 14 pass. That pair of runs is repeated on Windows, macOS and Linux after every change, so a check that stops working shows up at once.",
+            ("h", "Careful by default"),
+            ("ul", ["It refuses targets that are not on your own computer unless you add <code>--allow-remote</code>, because these are real attacks.",
+                    "Secrets such as codes and tokens are removed from the saved evidence.",
+                    "A local AI model can add a second opinion on each finding, but it never decides whether a check passed, and no code leaves your computer."]),
+            "A clean report is not proof that a login is safe. It means these 14 common mistakes were not found.",
+            ("h", "Try it"),
+            '<a href="/iff-sentinel/">Run the 14 checks in your browser</a> against the demo server, close its holes one by one, and run them again. The code is on <a href="https://github.com/muhammadabuzarqureshi/IFF-Sentinel" rel="noopener">GitHub</a>.',
+        ],
+    },
+    {
+        "slug": "hiding-message-size",
+        "title": "Why NullPath makes every message 1,024 bytes",
+        "desc": "Encryption hides what a message says, not how long it is. How NullPath pads messages, hides the real one among decoys, and the key-reuse flaw I found in my own first version.",
+        "date": "2026-12-19",
+        "topic": "Cybersecurity",
+        "tags": ["Cryptography", "Privacy", "Rust"],
+        "project": ("NullPath", "/projects/nullpath.html"),
+        "image": ("try-nullpath", "NullPath in the browser: Alice and Bob's messages, and the eavesdropper's view of four identical-looking envelopes"),
+        "body": [
+            "Encryption hides what a message says. It does not hide how long it is. With ordinary authenticated encryption, \"Hi Bob\" becomes 34 bytes on the wire and a long sentence becomes over a hundred. Someone watching can often guess a lot from sizes and timing alone.",
+            "NullPath is my experiment in hiding that. It is written in Rust and uses well-known cryptography libraries, but the way it combines them is my own design, so I treat it as a learning project.",
+            ("h", "Three ideas"),
+            ("ul", ["<b>One size.</b> Every message is sealed into an envelope of exactly 1,024 bytes, whether it holds 1 byte or 992. The rest is random padding, encrypted with ChaCha20-Poly1305.",
+                    "<b>Decoys.</b> Each message leaves as a group of envelopes. One is real, the others are encrypted random data. Without the key, they look the same. The message key decides which position is real, so the receiver knows where to look.",
+                    "<b>A new key every time.</b> After a signed handshake, each message gets its own key, derived from the last and then wiped. A stolen key does not open older messages."]),
+            ("h", "Two flaws I found in my own design"),
+            "Version 0.1.0 had both directions share one chain of keys. That works when people take turns. When Alice and Bob sent at the same moment, both took the next key from the chain: a key was reused and the channel broke.",
+            "It had a second, quieter flaw. To open messages that arrive late, NullPath keeps their keys for a while. In 0.1.0 those kept keys were the chain keys themselves, so one of them was enough to work out every later key.",
+            "Version 0.2.0 fixes both. Each direction has its own chain, derived from the root key with a different label, and the key that opens a message is derived separately from the chain key, so keeping it reveals nothing about later ones. The tests now include both sides sending at the same time and a long conversation in both directions, out of order.",
+            ("h", "What it does not hide"),
+            "Being clear about limits is part of the design:",
+            ("ul", ["When people talk, how often, and to whom.",
+                    "How many messages they send, because each one is a visible group.",
+                    "Which routes the envelopes take. Sending each one a different way is the application's job, and someone watching every route can still group them."]),
+            "If you need to hide who talks to whom, Tor or a mix network is the right tool.",
+            ("h", "Try to beat it"),
+            'In the <a href="/nullpath/">browser demo</a>, NullPath\'s real Rust code runs on the page. You play the eavesdropper: guess which envelope is real, change a byte, or replay a message, and see what the receiver does. The code is on <a href="https://github.com/muhammadabuzarqureshi/NullPath" rel="noopener">GitHub</a>.',
+        ],
+    },
+    {
+        "slug": "where-i-let-ai-decide",
+        "title": "Where I let AI decide, and where I don't",
+        "desc": "In Rosta, IFF-Sentinel and Jarvis, AI does real work but never has the final word. The rule I use to decide what AI may do, with examples from payroll and security.",
+        "date": "2026-12-19",
+        "topic": "AI",
+        "tags": ["AI", "HR", "Security", "Local models"],
+        "project": ("Rosta", "/projects/rosta.html"),
+        "image": ("rosta-payroll", "Rosta payroll page listing three findings before the month is approved"),
+        "body": [
+            "I use AI in most of what I build. I also keep it away from some decisions on purpose. My rule is simple: AI may suggest, explain and draft. When a wrong answer costs someone money, a job or their security, fixed rules check the facts and a person decides.",
+            ("h", "Hiring: AI asks, rules check"),
+            "Rosta, my HR system for Hungarian companies, interviews candidates by voice with an AI that asks about their own CV. That is a good use: the questions can be flexible, and a weak question costs little.",
+            "But whether a career history is possible is checked by fixed rules, not AI. On one made-up CV, a full-time degree, a full-time job and a second full-time job overlapped for 22 months: 115 hours a week. A model might explain that away. A rule simply adds the hours. The HR team gets the report and makes the decision.",
+            ("h", "Payroll: flag, don't fix"),
+            "In a trial month for a made-up company of 11 people, Rosta pointed out a 42.7% jump in one person's net pay, the 49.5 hours of overtime behind it, and 32 missing hours for someone else. It did not correct anything. A person approves the month.",
+            "It also refused to make the bank payment file while one employee's account number was invalid. That is a rule too, not a judgement call.",
+            ("h", "Security: AI as a second opinion"),
+            "IFF-Sentinel attacks login servers and reports what gets through. A small model running on the same computer, Qwen2.5-Coder 7B in my demo, can explain each finding in plain words. It never decides whether a check passed, and it never replaces the built-in explanation and fix. Nothing leaves the computer.",
+            ("h", "Local first"),
+            "Jarvis, my personal assistant, sends messages only to models on your own computer by default. A small model sorts each question into code, problem or chat, and the best installed model answers it. Small models make mistakes, so the important answers still need checking.",
+            ("h", "The pattern"),
+            ("ul", ["Let AI do the parts where a mistake is cheap and easy to see: questions, drafts, explanations.",
+                    "Use fixed rules for facts that can be counted: hours, totals, account numbers.",
+                    "Keep a person on the final decision, and show them why the system raised something."]),
+            'More about <a href="/projects/rosta.html">Rosta</a>, <a href="/projects/iff-sentinel.html">IFF-Sentinel</a> and <a href="/projects/jarvis.html">Jarvis</a>.',
+        ],
+    },
     {
         "slug": "packet-tracer-for-aircraft",
         "title": "How I built a Packet Tracer for aircraft networks",
         "desc": "Why I built CyberSim, a browser lab where you attack an aircraft's data network in simulation, and how I made sure its results are measured, not made up.",
         "date": "2026-12-19",
+        "topic": "Software development",
+        "tags": ["Aviation", "Simulation", "JavaScript", "Testing"],
+        "project": ("CyberSim", "/projects/cybersim.html"),
         "image": ("cybersim", "CyberSim lesson: an infected tablet makes the captain's display show the wrong altitude"),
         "body": [
             "Students who learn office networks get Cisco Packet Tracer. They can build a network, break it and watch what happens. Students who learn aircraft systems get diagrams. I wanted the Packet Tracer experience for the networks inside an aircraft, so I built CyberSim.",

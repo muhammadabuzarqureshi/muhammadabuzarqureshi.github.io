@@ -1,0 +1,35 @@
+.setup{margin:20px 0}.setup p{margin-top:12px}
+.setup select{width:auto}
+.grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2.2fr) minmax(220px,1fr);gap:16px;align-items:start}
+.person{display:flex;flex-direction:column;min-height:420px}
+.chat{flex:1;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:520px;overflow:auto}
+.chat li{padding:8px 12px;border-radius:12px;background:var(--raise);max-width:92%;overflow-wrap:anywhere}
+.chat li.out{align-self:flex-end;background:color-mix(in srgb,var(--signal) 22%,var(--surface))}
+.chat li.sys{background:none;border:1px dashed var(--line);font-size:.88rem;color:var(--muted)}
+.chat li.sys.bad{color:var(--bad);border-color:var(--bad)}
+.say{display:flex;gap:8px}
+.small{font-size:.9rem}
+.groups{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.group{border:1px solid var(--line);border-radius:12px;padding:12px}
+.group header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.9rem;margin-bottom:10px}
+.group header b{font-weight:700}
+.envs{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
+.env{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:2px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.env:disabled{cursor:default}
+.env canvas{width:100%;max-width:96px;aspect-ratio:1;image-rendering:pixelated;border-radius:4px}
+.env span{font:600 .76rem/1.25 var(--mono);color:var(--muted);white-space:pre-line;text-align:center}
+.env.guess{border-color:var(--sky)}
+.env.real{border-color:var(--good)}.env.real span{color:var(--good)}
+.env.wrong{border-color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.result{margin-top:8px;font-size:.92rem}
+.score p{font-size:1.05rem}
+.sizes{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+.sizes th,.sizes td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.sizes td:first-child{max-width:28ch;overflow-wrap:anywhere}
+.size,.score{margin-top:16px}
+.grid+.score{margin-top:16px}
+.dots li{padding:6px 0 6px 18px;position:relative}.dots li::before{content:"";position:absolute;left:0;top:1em;width:8px;height:3px;background:var(--signal)}
+.links{margin-top:14px}
+.hs{display:grid;gap:6px;margin-top:10px}.hs code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.person{min-height:0}.chat{max-height:260px;min-height:60px}}

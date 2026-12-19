@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Try NullPath: encrypted messages that all look the same</title>
+<meta name="description" content="Send messages through NullPath's real Rust code, compiled for the browser. Every message becomes envelopes of 1,024 bytes with decoys. Try to spot the real one, tamper with it, or replay it.">
+<meta name="author" content="Muhammad Abu Zar Qureshi">
+<link rel="canonical" href="https://muhammadabuzarqureshi.github.io/nullpath/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Try NullPath in your browser">
+<meta property="og:description" content="Send messages through NullPath's real Rust code. Try to spot the real envelope among the decoys.">
+<meta property="og:url" content="https://muhammadabuzarqureshi.github.io/nullpath/">
+<meta property="og:image" content="https://muhammadabuzarqureshi.github.io/assets/img/share.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/try.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the demo</a>
+<header class="tbar"><h1>NullPath</h1><p class="by">by <a href="/" rel="author">Muhammad Abu Zar Qureshi</a></p><a class="back" href="/projects/nullpath.html">How it works</a></header>
+<main id="main" class="wrap">
+  <p class="intro">Alice and Bob talk through <b>NullPath's own Rust code</b>, running in your browser. Every message leaves as a group of envelopes, each exactly <b>1,024 bytes</b>. One is real and the rest are decoys. You are the eavesdropper: you see everything on the wire.</p>
+  <p class="note">NullPath is experimental. Its cryptography comes from well-known libraries, but the way it combines them is my own design. Nothing here leaves your browser.</p>
+
+  <section class="setup card" aria-labelledby="setup-h">
+    <h2 id="setup-h">1. Start a channel</h2>
+    <div class="row">
+      <label for="paths">Envelopes per message</label>
+      <select id="paths"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select>
+      <button class="btn go" id="start" type="button">Start a new channel</button>
+    </div>
+    <p id="handshake" class="muted" aria-live="polite">Loading NullPath…</p>
+  </section>
+
+  <div class="grid">
+    <section class="person card" aria-labelledby="alice-h">
+      <h2 id="alice-h">Alice</h2>
+      <ol class="chat" id="chat-0" aria-live="polite"></ol>
+      <form class="say" data-from="0"><label for="say-0" class="vh">Alice's message</label><input id="say-0" type="text" maxlength="400" autocomplete="off" placeholder="Write as Alice" disabled><button class="btn go" disabled>Send</button></form>
+    </section>
+
+    <section class="wire card" aria-labelledby="wire-h">
+      <h2 id="wire-h">2. What the eavesdropper sees</h2>
+      <p class="muted small">Click the envelope you think is real, then deliver it. Each square shows the envelope's bytes as shades of grey.</p>
+      <ol id="groups" class="groups"></ol>
+      <p id="empty" class="muted">Nothing sent yet.</p>
+    </section>
+
+    <section class="person card" aria-labelledby="bob-h">
+      <h2 id="bob-h">Bob</h2>
+      <ol class="chat" id="chat-1" aria-live="polite"></ol>
+      <form class="say" data-from="1"><label for="say-1" class="vh">Bob's message</label><input id="say-1" type="text" maxlength="400" autocomplete="off" placeholder="Write as Bob" disabled><button class="btn go" disabled>Send</button></form>
+    </section>
+  </div>
+
+  <section class="card score" aria-labelledby="score-h">
+    <h2 id="score-h">3. How well can you guess?</h2>
+    <p id="score" aria-live="polite">Guess a few times. With 4 envelopes, a blind guess is right 25% of the time.</p>
+  </section>
+
+  <section class="card size" aria-labelledby="size-h">
+    <h2 id="size-h">4. Why the same size matters</h2>
+    <p class="muted">Ordinary encryption hides the words, not the length. Here is what each message would weigh with one ChaCha20-Poly1305 message (12-byte nonce, the text, 16-byte tag), next to what NullPath sent.</p>
+    <table class="sizes"><thead><tr><th scope="col">Message</th><th scope="col">Ordinary</th><th scope="col">NullPath</th></tr></thead><tbody id="sizes"><tr><td colspan="3" class="muted">Send a short and a long message to compare.</td></tr></tbody></table>
+  </section>
+
+  <section class="card" aria-labelledby="limits-h">
+    <h2 id="limits-h">What it does not hide</h2>
+    <ul class="dots">
+      <li>When Alice and Bob talk, how often, and to whom.</li>
+      <li>How many messages they send: each one is a visible group.</li>
+      <li>Here all envelopes travel together. In real use each would take a different route, and someone who watches every route can still group them.</li>
+    </ul>
+    <p class="row links"><a class="btn small" href="https://github.com/muhammadabuzarqureshi/NullPath" rel="noopener">The code on GitHub</a><a class="btn small" href="/projects/nullpath.html">How NullPath works</a></p>
+  </section>
+</main>
+<noscript><p class="wrap">This demo runs NullPath in your browser and needs JavaScript.</p></noscript>
+</body>
+</html>

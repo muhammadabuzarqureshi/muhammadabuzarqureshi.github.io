@@ -1,0 +1,20 @@
+# Runs NullPath's own library in the browser for the "Try it" page.
+# Build: cargo build --release --target wasm32-wasip1, then copy the .wasm to /nullpath/.
+[package]
+name = "nullpath-web"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+decoypath = { git = "https://github.com/muhammadabuzarqureshi/NullPath", rev = "e81007e0acfa5db59591a7e773d877dbc65d4634" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

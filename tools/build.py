@@ -36,13 +36,6 @@ def icon(name):
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + "".join(f'<path d="{d}"/>' for d in re.findall(r'<path d="([^"]+)"', s)) + "</svg>"
 
 
-def mark(uid):
-    """The logo: an attitude indicator in a slight bank."""
-    return (f'<svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="{uid}"><circle cx="24" cy="24" r="20"/></clipPath></defs>'
-            f'<g clip-path="url(#{uid})"><g transform="rotate(-18 24 24)"><path fill="#8fb4d9" d="M-10-10h70v34h-70z"/><path fill="#ff5a1f" d="M-10 24h70v34h-70z"/><path stroke="#fff" stroke-width="2.4" d="M-10 24h70"/></g></g>'
-            '<circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 24h9l5 5 5-5h9" fill="none" stroke="#111" stroke-width="3.4" stroke-linejoin="round"/></svg>')
-
-
 def line(d):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>'
 
@@ -97,11 +90,11 @@ def previews(pics):
     return "\n".join(f'<meta property="og:image" content="{SITE}{src}">\n<meta property="og:image:width" content="{w}">\n<meta property="og:image:height" content="{h}">\n<meta property="og:image:alt" content="{alt}">' for src, w, h, alt in pics)
 
 
-def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,), profile=False):
-    kind = ('<meta property="og:type" content="profile">\n<meta property="profile:first_name" content="Muhammad Abu Zar">\n<meta property="profile:last_name" content="Qureshi">'
+def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,), profile=False, article=None):
+    kind = (f'<meta property="og:type" content="article">\n<meta property="article:published_time" content="{article["date"]}">\n<meta property="article:author" content="{SITE}/about.html">\n<meta property="article:section" content="{article["topic"]}">' if article else None) or ('<meta property="og:type" content="profile">\n<meta property="profile:first_name" content="Muhammad Abu Zar">\n<meta property="profile:last_name" content="Qureshi">'
             if profile else '<meta property="og:type" content="website">')
-    here = "/" if path == "index.html" else "/" + path
-    current = lambda h: "page" if h == here else "true" if h == "/projects.html" and path.startswith("projects/") else ""
+    here = "/" + path.removesuffix("index.html")
+    current = lambda h: "page" if h == here else "true" if (h == "/projects.html" and path.startswith("projects/")) or (h == "/blog/" and path.startswith("blog/")) else ""
     nav = "".join(f'<a href="{h}"' + (f' aria-current="{current(h)}"' if current(h) else "") + f">{t}</a>" for h, t in NAV)
     links = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)
     ldjson = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n' if ld else ""
@@ -131,8 +124,10 @@ def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,)
 <meta property="og:url" content="{SITE}{here}">
 {previews(pics)}
 <meta name="twitter:card" content="{"summary" if pics[0] is FACE else "summary_large_image"}">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/logo-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+{RSS_LINK}
 <link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js?v={VER}"></script>
 <link rel="stylesheet" href="/assets/site.css?v={VER}">
@@ -142,7 +137,7 @@ def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,)
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-<a class="mark" href="/">{mark("m1")}<span>Abu Zar</span></a>
+<a class="mark" href="/"><img class="logo" src="/assets/img/logo-96.webp" alt="" width="38" height="38"><span>Abu Zar</span></a>
 <nav class="pill" id="nav" aria-label="Main">{nav}</nav>
 <div class="tools">
 {ask}<button class="ico" id="theme" type="button" aria-label="Switch between dark and light theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
@@ -154,7 +149,7 @@ def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,)
 </main>
 <footer>
 <div class="ft">
-<div><a class="mark" href="/">{mark("m2")}<span>{NAME}</span></a><p>Software developer and IT manager in Lahore, Pakistan, working remotely with Hungary.</p><p>&copy; {TODAY.year} {NAME}</p></div>
+<div><a class="mark" href="/"><img class="logo" src="/assets/img/logo-96.webp" alt="" width="38" height="38" loading="lazy"><span>{NAME}</span></a><p>Software developer and IT manager in Lahore, Pakistan, working remotely with Hungary.</p><p>&copy; {TODAY.year} {NAME}</p></div>
 <div><h2>Pages</h2><ul>{links}</ul></div>
 <div><h2>Elsewhere</h2><ul><li><a href="mailto:{EMAIL}">Email</a></li><li><a href="{LI}" rel="me noopener">LinkedIn</a></li><li><a href="{GH}" rel="me noopener">GitHub</a></li><li><a href="/cv.html">CV</a></li></ul></div>
 </div>
@@ -200,7 +195,7 @@ def figure(img, alt, caption, extra="", video=""):
 def panels():
     out = ""
     for i, (name, img, text, stack, repo) in enumerate(PROJECTS):
-        links = f'<a href="{GH}/{repo}" rel="noopener">View {name} on GitHub</a>'
+        links = (f'<a href="{LIVE[name]}">Try it</a>' if name in LIVE else "") + f'<a href="{GH}/{repo}" rel="noopener">View {name} on GitHub</a>'
         if name in CASE_OF:
             live = f'<a href="{LIVE[name]}">Try it</a>' if name in LIVE else ""
             links = f'<a href="/projects/{CASE_OF[name]}.html">How {name} works</a>' + live + (f'<a href="{GH}/{repo}" rel="noopener" aria-label="Code for {name} on GitHub">Code</a>' if repo else "")
@@ -218,6 +213,35 @@ def rows(items):
     return '<ul class="rows">' + "".join(f'<li><div><h3>{a}</h3>' + (f'<p class="at">{b}</p>' if b else "") + f"</div><p>{c}</p></li>" for a, b, c in items) + "</ul>"
 
 
+# ---------------------------------------------------------------- blog helpers
+def when(d):
+    return datetime.date.fromisoformat(d).strftime("%-d %B %Y" if os.name != "nt" else "%#d %B %Y")
+
+
+def words(a):
+    return len(re.sub(r"<[^>]+>", " ", " ".join(x if isinstance(x, str) else x[1] if x[0] == "h" else " ".join(x[1]) for x in a["body"])).split())
+
+
+def body_html(items):
+    out = ""
+    for x in items:
+        if isinstance(x, str):
+            out += f"<p>{x}</p>"
+        elif x[0] == "h":
+            out += f"<h2>{x[1]}</h2>"
+        else:
+            out += '<ul class="dots">' + "".join(f"<li>{li}</li>" for li in x[1]) + "</ul>"
+    return out
+
+
+def post_card(a, level="h3"):
+    return (f'<li><a href="/blog/{a["slug"]}.html"><p class="topic">{a["topic"]}</p><{level}>{a["title"]}</{level}></a><p>{a["desc"]}</p>'
+            f'<p class="byline"><time datetime="{a["date"]}">{when(a["date"])}</time> &middot; {max(1, round(words(a) / 220))} min read</p></li>')
+
+
+RSS_LINK = f'<link rel="alternate" type="application/rss+xml" title="Blog of {NAME}" href="/blog/feed.xml">'
+
+
 # ---------------------------------------------------------------- home
 available = f'<p class="avail">{AVAILABILITY}</p>' if AVAILABILITY else ""
 tabs = "".join(f'<button role="tab" type="button" id="t{i}" aria-controls="c{i}">{n}</button>' for i, (n, _) in enumerate(STACK))
@@ -231,6 +255,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 <div class="shot">{portrait(' fetchpriority="high"')}{INSTRUMENT}<span class="place">Lahore, Pakistan</span></div>
 </div></section>
 ''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Eight projects, from an HR system to an aircraft network lab. Play the video to see each one working.</p>{panels()}') + '''
+''' + section('<div class="bloghead"><h2>From my <em class="hi">blog</em></h2><a class="btn" href="/blog/">All posts</a></div><p class="lead">What I learn about cybersecurity, AI and software development while building these projects.</p><ul class="posts cards">' + "".join(post_card(a) for a in ARTICLES[:3]) + '</ul>') + '''
 <section class="sec route"><div class="in"><div><h2>Lahore to <em class="hi">Hungary and the USA</em></h2><p class="lead">I live in Lahore and work remotely with both. Hungary shares a good part of my working day, and my evening is morning on the US East Coast.</p>
 <dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div><div><dt>US East Coast</dt><dd data-tz="America/New_York">UTC-5</dd></div></dl></div>
 <canvas id="globe" role="img" aria-label="Globe showing routes from Lahore to Budapest and to the USA"></canvas></div></section>
@@ -276,37 +301,57 @@ for i, (key, c) in enumerate(CASES.items()):
              {"@type": "SoftwareSourceCode", **({"codeRepository": f"{GH}/{repo}"} if repo else {}), "name": name, "description": c["lead"], "url": SITE + url, "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME}},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Projects", "item": SITE + "/projects.html"}, {"@type": "ListItem", "position": 2, "name": name, "item": SITE + url}]}]})
 
-# ---------------------------------------------------------------- writing
-def when(d):
-    return datetime.date.fromisoformat(d).strftime("%-d %B %Y" if os.name != "nt" else "%#d %B %Y")
+# ---------------------------------------------------------------- blog
+for i, a in enumerate(ARTICLES):
+    url, (img, alt) = f"/blog/{a['slug']}.html", a["image"]
+    proj, proj_url = a["project"]
+    newer, older = ARTICLES[i - 1] if i else None, ARTICLES[i + 1] if i + 1 < len(ARTICLES) else None
+    nav = '<nav class="postnav" aria-label="More posts">' + (f'<a href="/blog/{newer["slug"]}.html"><span>Newer</span>{newer["title"]}</a>' if newer else "<span></span>") + (f'<a href="/blog/{older["slug"]}.html"><span>Older</span>{older["title"]}</a>' if older else "") + "</nav>"
+    tags = '<ul class="tags">' + "".join(f"<li>{t}</li>" for t in [a["topic"], *a["tags"]]) + "</ul>"
+    page(f"blog/{a['slug']}.html", f"{a['title']} | {NAME}", a["desc"],
+         f'<article class="post"><header class="hero page"><canvas aria-hidden="true"></canvas><div class="in"><p class="hello"><a href="/blog/">Blog</a> &middot; {a["topic"]}</p><h1 class="display">{a["title"]}</h1>'
+         f'<p class="byline">By <a href="/about.html" rel="author">{NAME}</a> &middot; <time datetime="{a["date"]}">{when(a["date"])}</time> &middot; {max(1, round(words(a) / 220))} min read</p></div></header>'
+         + section(f'<figure class="fig">{shot(img, alt, chr(32) + "fetchpriority=" + chr(34) + "high" + chr(34))}</figure><div class="prose">{body_html(a["body"])}'
+                   f'<aside class="about-post"><img src="/assets/img/muhammad-abu-zar-qureshi.jpg" alt="" width="64" height="64" loading="lazy"><p>I am {NAME}, a software developer and IT manager in Lahore. I write about what I learn while building things. Related project: <a href="{proj_url}">{proj}</a>.</p></aside>{tags}</div>{nav}', True) + "</article>",
+         ld={"@context": "https://schema.org", "@graph": [
+             {"@type": "BlogPosting", "headline": a["title"], "description": a["desc"], "url": SITE + url, "mainEntityOfPage": SITE + url,
+              "datePublished": a["date"], "dateModified": a["date"], "image": f"{SITE}/assets/img/{img}.webp", "inLanguage": "en",
+              "articleSection": a["topic"], "keywords": ", ".join([a["topic"], *a["tags"]]), "wordCount": words(a),
+              "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/"},
+              "publisher": {"@type": "Person", "@id": SITE + "/#person", "name": NAME},
+              "isPartOf": {"@type": "Blog", "@id": SITE + "/blog/#blog"}},
+             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": SITE + "/blog/"}, {"@type": "ListItem", "position": 2, "name": a["title"], "item": SITE + url}]}]},
+         pics=((f"/assets/img/{img}.webp", 1280, 720, alt),), article=a)
+
+groups = "".join(f'<section class="topic-group" aria-labelledby="t-{k}"><h2 id="t-{k}">{t}</h2><ul class="posts">' + "".join(post_card(a) for a in ARTICLES if a["topic"] == t) + "</ul></section>"
+                 for k, t in enumerate(TOPICS) if any(a["topic"] == t for a in ARTICLES))
+page("blog/index.html", f"Blog | {NAME}", f"Blog of {NAME}: what I learn about cybersecurity, AI and software development, from building real projects.",
+     hero('My <em class="hi">blog</em>', "What I learn about cybersecurity, AI and software development while building real projects. Every post comes from my own work, with the code to check it.",
+          '<div class="btns"><a class="btn" href="/blog/feed.xml">RSS feed</a></div>')
+     + section(f'<div class="blog"><nav class="topics" aria-label="Topics">' + "".join(f'<a href="#t-{k}">{t}</a>' for k, t in enumerate(TOPICS)) + f"</nav>{groups}</div>", True),
+     ld={"@context": "https://schema.org", "@type": "Blog", "@id": SITE + "/blog/#blog", "name": f"Blog of {NAME}", "url": SITE + "/blog/", "inLanguage": "en",
+         "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME},
+         "blogPost": [{"@type": "BlogPosting", "headline": a["title"], "url": f"{SITE}/blog/{a['slug']}.html", "datePublished": a["date"]} for a in ARTICLES]})
+
+# RSS, so readers and other sites can follow new posts
+def esc(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def body_html(items):
-    out = ""
-    for x in items:
-        if isinstance(x, str):
-            out += f"<p>{x}</p>"
-        elif x[0] == "h":
-            out += f"<h2>{x[1]}</h2>"
-        else:
-            out += '<ul class="dots">' + "".join(f"<li>{li}</li>" for li in x[1]) + "</ul>"
-    return out
+rfc = lambda d: datetime.date.fromisoformat(d).strftime("%a, %d %b %Y 09:00:00 +0500")
+save("blog/feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+     f"<title>Blog of {NAME}</title><link>{SITE}/blog/</link><description>Cybersecurity, AI and software development, from building real projects.</description><language>en</language>"
+     f'<atom:link href="{SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>'
+     + "".join(f"<item><title>{esc(a['title'])}</title><link>{SITE}/blog/{a['slug']}.html</link><guid>{SITE}/blog/{a['slug']}.html</guid><pubDate>{rfc(a['date'])}</pubDate><category>{a['topic']}</category><description>{esc(a['desc'])}</description></item>" for a in ARTICLES)
+     + "</channel></rss>\n")
+
+# The first post was published under /writing/. Those addresses now point to the blog.
+def moved(path, to):
+    save(path, f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved to {SITE}{to}</title><meta name="robots" content="noindex"><link rel="canonical" href="{SITE}{to}"><meta http-equiv="refresh" content="0; url={to}"></head><body><p>This page moved to <a href="{to}">{SITE}{to}</a>.</p></body></html>\n')
 
 
-for a in ARTICLES:
-    url, (img, alt) = f"/writing/{a['slug']}.html", a["image"]
-    page(f"writing/{a['slug']}.html", f"{a['title']} | {NAME}", a["desc"],
-         f'<article class="post"><header class="hero page"><canvas aria-hidden="true"></canvas><div class="in"><p class="hello"><a href="/writing.html">Writing</a></p><h1 class="display">{a["title"]}</h1>'
-         f'<p class="byline">By <a href="/about.html" rel="author">{NAME}</a> &middot; <time datetime="{a["date"]}">{when(a["date"])}</time></p></div></header>'
-         + section(f'<figure class="fig">{shot(img, alt, chr(32) + "fetchpriority=" + chr(34) + "high" + chr(34))}</figure><div class="prose">{body_html(a["body"])}</div>', True) + "</article>",
-         ld={"@context": "https://schema.org", "@type": "BlogPosting", "headline": a["title"], "description": a["desc"], "url": SITE + url, "mainEntityOfPage": SITE + url,
-             "datePublished": a["date"], "dateModified": a["date"], "image": f"{SITE}/assets/img/{img}.webp", "inLanguage": "en",
-             "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/"}},
-         pics=((f"/assets/img/{img}.webp", 1280, 720, alt),))
-
-page("writing.html", f"Writing | {NAME}", f"Articles by {NAME} about software, security and aircraft systems.",
-     hero('My <em class="hi">writing</em>', "What I learn while building things, written down.")
-     + section('<ul class="posts">' + "".join(f'<li><a href="/writing/{a["slug"]}.html"><h2>{a["title"]}</h2></a><p>{a["desc"]}</p><p class="byline"><time datetime="{a["date"]}">{when(a["date"])}</time></p></li>' for a in ARTICLES) + "</ul>", True))
+moved("writing.html", "/blog/")
+moved("writing/packet-tracer-for-aircraft.html", "/blog/packet-tracer-for-aircraft.html")
 
 # ---------------------------------------------------------------- certificates
 CERT_SIZE = {"freecodecamp-ml": (760, 510), "google-cybersecurity": (760, 587), "iso27001": (491, 347), "learnkarts": (484, 374), "alison-drones": (760, 537)}
@@ -376,7 +421,7 @@ cv_skills = "".join(f"<p><strong>{n}:</strong> {', '.join(t for _, t in items)}<
 save("cv.html", f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CV | {NAME}</title><meta name="description" content="CV of {NAME}, software developer and IT manager in Lahore, Pakistan.">
-<link rel="canonical" href="{SITE}/cv.html"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="{SITE}/cv.html"><link rel="icon" href="/favicon.ico" sizes="any">
 <meta property="og:type" content="website"><meta property="og:title" content="CV | {NAME}"><meta property="og:description" content="CV of {NAME}, software developer and IT manager in Lahore, Pakistan."><meta property="og:url" content="{SITE}/cv.html"><meta property="og:image" content="{SITE}/assets/img/share.jpg">
 <link rel="stylesheet" href="/assets/cv.css"></head>
 <body><nav class="bar" aria-label="CV"><a href="/">Back to the site</a><a class="go" href="/assets/Muhammad-Abu-Zar-Qureshi-CV.pdf" download>Download PDF</a></nav>
@@ -392,13 +437,14 @@ save("cv.html", f'''<!DOCTYPE html>
 ''')
 
 # ---------------------------------------------------------------- icon, sitemap, checks
-save("assets/favicon.svg", mark("f").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("currentColor", "#2a2c2e"))
 PHOTO_MAP = f"<image:image><image:loc>{SITE}{PHOTO}</image:loc></image:image>"
-urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + [f"/writing/{a['slug']}.html" for a in ARTICLES] + list(LIVE.values()) + ["/cv.html"]
+urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + [f"/blog/{a['slug']}.html" for a in ARTICLES] + list(LIVE.values()) + ["/cv.html"]
 save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod>{PHOTO_MAP if u in ("/", "/about.html") else ""}</url>\n" for u in urls) + "</urlset>\n")
 
 problems = []
-for f in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html"), *ROOT.glob("writing/*.html")]:
+for f in [*ROOT.glob("*.html"), *ROOT.glob("projects/*.html"), *ROOT.glob("blog/*.html")]:
+    if f.name.startswith("google"):  # Search Console's verification file is one line on purpose
+        continue
     t = f.read_text(encoding="utf-8")
     if not t.rstrip().endswith("</html>"):
         problems.append(f"{f.name}: cut off, no closing </html>")

@@ -25,7 +25,7 @@ h2+.lead{margin-top:18px}
 .top{position:sticky;top:0;z-index:50;height:76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding-inline:var(--pad)}
 .top::before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;background:linear-gradient(var(--bg) 62%,transparent);pointer-events:none}
 .mark{justify-self:start;display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:850;font-stretch:112%;letter-spacing:-.01em}
-.mark svg{width:38px;height:38px}
+.mark svg,.mark .logo{width:38px;height:38px}.mark .logo{border-radius:9px}
 .pill{display:flex;gap:2px;padding:5px;border:1px solid var(--line);border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px)}
 .pill a{padding:7px 15px;border-radius:99px;text-decoration:none;font-size:.92rem;font-weight:560;color:var(--muted);transition:color .2s,background .2s}
 .pill a:hover{color:var(--text)}.pill a[aria-current]{background:var(--raise);color:var(--text)}
@@ -201,8 +201,24 @@ footer{margin:0 clamp(8px,1.6vw,24px) clamp(8px,1.6vw,24px);background:var(--sur
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}@view-transition{navigation:none}}
 @media print{.top,footer,#panel,.hero>canvas{display:none!important}}
-@media(max-width:340px){.mark{gap:8px;font-size:.95rem}.mark svg{width:32px;height:32px}.tools{gap:6px}}
+@media(max-width:340px){.mark{gap:8px;font-size:.95rem}.mark svg,.mark .logo{width:32px;height:32px}.tools{gap:6px}}
 .prose{max-width:68ch;margin-top:44px;font-size:1.14rem;line-height:1.7}.prose p+p,.prose p+ul,.prose ul+p{margin-top:18px}.prose h2{font-size:clamp(1.5rem,2.6vw,2rem);margin:48px 0 14px}.prose a{color:var(--signal-text)}
 .post .fig{max-width:68ch}.byline{color:var(--muted);margin-top:18px}.byline a{color:inherit}
 .posts li{padding:28px 0;border-bottom:1px solid var(--line)}.posts li:first-child{padding-top:0}.posts a{text-decoration:none;color:inherit}.posts a:hover h2{color:var(--signal-text)}.posts h2{font-size:clamp(1.5rem,2.6vw,2.1rem)}.posts p{color:var(--muted);max-width:62ch;margin-top:10px}
 .post h1.display{font-size:clamp(2.3rem,6vw,4.6rem)}
+.posts .topic{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--signal-text);margin-bottom:6px}
+.posts h3{font-size:clamp(1.25rem,2vw,1.55rem);font-weight:780;letter-spacing:-.01em;line-height:1.2}.posts a:hover h3{color:var(--signal-text)}
+.posts.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:32px}
+.posts.cards li{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}.posts.cards li:first-child{padding-top:24px}
+.bloghead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}.bloghead+.lead{margin-top:18px}
+.blog .topics{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.blog .topics a{padding:8px 16px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-weight:600;font-size:.95rem}.blog .topics a:hover{border-color:var(--text)}
+.topic-group{margin-top:48px;scroll-margin-top:96px}.topic-group>h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:18px}
+.prose code{font:.92em ui-monospace,Consolas,monospace;background:var(--raise);padding:1px 6px;border-radius:5px}
+.about-post{display:flex;gap:16px;align-items:center;margin-top:48px;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.about-post img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:32% 40%;flex:none}.about-post p{margin:0;font-size:1rem}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.tags li{padding:4px 12px;border:1px solid var(--line);border-radius:99px;font-size:.88rem;color:var(--muted)}
+.postnav{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px;max-width:68ch}
+.postnav a{display:block;padding:18px;border:1px solid var(--line);border-radius:var(--r);text-decoration:none;font-weight:680;line-height:1.3}.postnav a:hover{border-color:var(--text)}
+.postnav a:last-child:not(:first-child){text-align:right}.postnav span{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+@media(max-width:620px){.postnav{grid-template-columns:1fr}.postnav a:last-child:not(:first-child){text-align:left}}
+.topic-group .topic{display:none}
