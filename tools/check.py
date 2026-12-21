@@ -1,7 +1,7 @@
 """Opens every page in a browser and checks it. Run: python tools/check.py
 Needs: pip install playwright, then: playwright install chromium
 Accessibility rules run too if axe is there: npm install --no-save axe-core"""
-import functools, http.server, pathlib, threading
+import functools, http.server, pathlib, re, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -34,6 +34,14 @@ BASE = f"http://127.0.0.1:{server.server_address[1]}"
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
+    # Google Analytics gets an empty answer here, so checks work offline and are never counted as visits.
+    GOOGLE = re.compile(r"https://([a-z0-9-]+\.)*(googletagmanager|google-analytics|analytics\.google)\.com/")
+    new_context = browser.new_context
+    def quiet_context(**options):
+        ctx = new_context(**options)
+        ctx.route(GOOGLE, lambda r: r.fulfill(status=200, content_type="text/javascript", body="") if "/gtag/js" in r.request.url else r.fulfill(status=204))
+        return ctx
+    browser.new_context = quiet_context
 
     # Every page, narrow to wide, in both themes
     for width in (320, 390, 768, 1024, 1440):

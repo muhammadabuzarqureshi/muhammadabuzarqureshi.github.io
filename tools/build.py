@@ -1,6 +1,6 @@
 """Builds every page from tools/content.py. Run: python tools/build.py
 Standard library only. Output goes to the repository root."""
-import datetime, hashlib, html, json, os, pathlib, re
+import base64, datetime, hashlib, html, json, os, pathlib, re
 from content import *
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -25,6 +25,19 @@ save("assets/facts.js", "window.FACTS = " + json.dumps({
     "skills": [[g, ", ".join(t for _, t in items)] for g, items in STACK], "certs": [[t, i, l] for t, i, _, l, *_ in FEATURED],
     "education": EDUCATION, "email": EMAIL, "linkedin": LI, "github": GH, "pdf": PDF, "code": [n for n, *_, r in PROJECTS if r], "live": list(LIVE), "certCount": CERT_COUNT, "availability": AVAILABILITY}, ensure_ascii=False, indent=1) + ";\n")
 # Changes with the files, so browsers never mix old styles with new pages.
+# Google Analytics. The inline part is allowed by its hash, so the CSP still blocks every other inline script.
+GA_ID = "G-J2RLK51PYY"
+GA_INLINE = f"""
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', '{GA_ID}');
+"""
+GA_TAG = f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>\n<script>{GA_INLINE}</script>'
+GA_SCRIPT = f"https://www.googletagmanager.com 'sha256-{base64.b64encode(hashlib.sha256(GA_INLINE.encode()).digest()).decode()}'"
+GA_CONNECT = "https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com"
+CSP = f"default-src 'self'; script-src 'self' {GA_SCRIPT}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' {GA_CONNECT}; base-uri 'self'; form-action 'self'"
+
 VER = hashlib.sha1((ROOT / "assets/site.css").read_bytes() + (ROOT / "assets/site.js").read_bytes() + (ROOT / "assets/facts.js").read_bytes() + (ROOT / "assets/theme.js").read_bytes()).hexdigest()[:8]
 
 
@@ -117,7 +130,8 @@ def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+{GA_TAG}
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {robots}
@@ -277,7 +291,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 {available}<div class="btns"><a class="btn go" href="/projects.html">View projects</a><a class="btn" href="/contact.html">Get in touch</a><a class="btn" href="/cv.html">CV</a></div></div>
 <div class="shot">{portrait(' fetchpriority="high"')}{INSTRUMENT}<span class="place">Lahore, Pakistan</span></div>
 </div></section>
-''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Nine projects, from an HR system to an aircraft network lab and a YouTube channel that runs itself. Play the video to see each one working.</p>{panels()}') + '''
+''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Ten projects, from an HR system to an aircraft network lab and a YouTube channel that runs itself. Play the video to see each one working.</p>{panels()}') + '''
 ''' + section('<div class="bloghead"><h2>Latest from the <em class="hi">blog</em></h2><a class="btn" href="/blog/">All posts</a></div><p class="lead">What I learn about cybersecurity, AI and software development while building these projects.</p><ul class="posts cards">' + "".join(post_card(a) for a in ARTICLES[:3]) + '</ul>') + '''
 <section class="sec route"><div class="in"><div><h2>Lahore to <em class="hi">Hungary and the USA</em></h2><p class="lead">I live in Lahore and work remotely with both. Hungary shares a good part of my working day, and my evening is morning on the US East Coast.</p>
 <dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div><div><dt>US East Coast</dt><dd data-tz="America/New_York">UTC-5</dd></div></dl></div>
@@ -286,7 +300,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
      ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": {"@id": SITE + "/#person"}}, PERSON]}, pics=(SHARE, FACE), profile=True)
 
 # ---------------------------------------------------------------- projects
-page("projects.html", f"Projects | {NAME}", f"Nine projects by {NAME}: an HR system, an aircraft network lab, Rust security tools, AI assistants, a search engine and a YouTube channel.",
+page("projects.html", f"Projects | {NAME}", f"Ten projects by {NAME}: an HR system, an aircraft network lab, Rust security tools, AI assistants, a search engine and a YouTube channel.",
      hero('My <em class="hi">projects</em>', "An HR system, an aircraft network lab, security tools, AI assistants and a search engine. The code for six of them is on GitHub, and four run in your browser.")
      + section(f'<h2>Main <em class="hi">projects</em></h2>{panels()}', True)
      + section(f'<h2>Work for <em class="hi">companies</em></h2><p class="lead">This code is private, so here is what each job covers.</p>{rows(COMPANY_WORK)}', True)
@@ -457,6 +471,8 @@ cv_certs = "".join(f'<li><a href="{l}">{t}</a>, {i}, {d}</li>' for t, i, d, l, *
 cv_skills = "".join(f"<p><strong>{n}:</strong> {', '.join(t for _, t in items)}</p>" for n, items in STACK) + "<p><strong>{}:</strong> {}</p>".format(*CV_SKILLS)
 save("cv.html", f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+{GA_TAG}
 <title>CV | {NAME}</title><meta name="description" content="CV of {NAME}, software developer and IT manager in Lahore, Pakistan.">
 <link rel="canonical" href="{SITE}/cv.html"><link rel="icon" href="/favicon.ico" sizes="any">
 <meta property="og:type" content="website"><meta property="og:title" content="CV | {NAME}"><meta property="og:description" content="CV of {NAME}, software developer and IT manager in Lahore, Pakistan."><meta property="og:url" content="{SITE}/cv.html"><meta property="og:image" content="{SITE}/assets/img/share.jpg">
@@ -485,6 +501,14 @@ for f in TRY:
     for shared in ("theme.js", "try.css"):
         v = hashlib.sha1((ROOT / "assets" / shared).read_bytes()).hexdigest()[:8]
         t = re.sub(rf'/assets/{re.escape(shared)}(\?v=\w+)?"', f'/assets/{shared}?v={v}"', t)
+    if GA_ID not in t:
+        def with_ga(m):
+            csp = m.group(1)
+            csp = re.sub(r"script-src ([^;]*)", lambda s: f"script-src {s.group(1)} {GA_SCRIPT}", csp) if "script-src" in csp else csp.replace("default-src 'self';", f"default-src 'self'; script-src 'self' {GA_SCRIPT};")
+            csp = re.sub(r"connect-src ([^;]*)", lambda s: f"connect-src {s.group(1)} {GA_CONNECT}", csp) if "connect-src" in csp else csp.replace(f"{GA_SCRIPT};", f"{GA_SCRIPT}; connect-src 'self' {GA_CONNECT};", 1)
+            return f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n{GA_TAG}'
+        t, n = re.subn(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">', with_ga, t, count=1)
+        assert n == 1, f"{f}: no CSP meta tag"
     f.write_text(t, encoding="utf-8", newline="\n")
 
 problems = []

@@ -31,6 +31,12 @@ window.FACTS = {
  ],
  "projects": [
   [
+   "PQ-Serve",
+   "Rust, Tokio, Axum, rustls, AWS-LC, ML-KEM",
+   "/projects/pq-serve.html",
+   "This portfolio, served by my own web server in Rust. Visitors connect over TLS 1.3 with post-quantum key exchange, X25519 together with ML-KEM-768, and a page shows each visitor how their own connection is protected."
+  ],
+  [
    "Rosta",
    "Python, FastAPI, React, TypeScript, PostgreSQL, Gemini",
    "/projects/rosta.html",

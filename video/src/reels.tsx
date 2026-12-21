@@ -146,5 +146,51 @@ const achivex: Parts = [
   [3, <End name="Achivex Search" repo="achivex-search-engine" />],
 ];
 
+/* ---------------------------------------------------------------- PQ-Serve: terminal lines copied from real runs */
+const Lock: React.FC<{ at: number; title: string; sub: string; open: boolean }> = ({ at, title, sub, open }) => {
+  const k = useRise(at), later = useRise(2.3, 0.5);
+  return <div style={{ flex: 1, borderRadius: 18, padding: "34px 34px", background: C.raise, opacity: k, translate: `0 ${(1 - k) * 40}px`, display: "flex", flexDirection: "column", gap: 18 }}>
+    <div style={{ fontSize: 30, color: C.muted, fontWeight: 600 }}>{sub}</div>
+    <div style={{ fontSize: 42, fontWeight: 820, lineHeight: 1.1, color: C.text, whiteSpace: "nowrap" }}>{title}</div>
+    <div style={{ marginTop: 26, fontSize: 28, color: C.muted }}>Recorded today</div>
+    <div style={{ borderRadius: 12, padding: "22px 26px", fontSize: 42, fontWeight: 820, background: open ? C.bad : C.good, color: C.ink, opacity: later, scale: `${0.9 + later * 0.1}` }}>
+      {open ? "Opened by a quantum computer" : "Still locked"}</div>
+  </div>;
+};
+const Harvest: React.FC = () => (
+  <div style={{ display: "flex", gap: 28, height: 470 }}>
+    <Lock at={0.3} sub="Classical key exchange" title="X25519 only" open />
+    <Lock at={0.6} sub="Post-quantum key exchange" title="X25519 + ML-KEM-768" open={false} />
+  </div>
+);
+const Hybrid: React.FC = () => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig();
+  const join = interpolate(f, [1.3 * fps, 2.1 * fps], [0, 1], mid), key = useRise(2.2);
+  const half = (name: string, sub: string, side: number) => (
+    <div style={{ width: 520, height: 170, borderRadius: 16, background: side < 0 ? C.sky : C.raise, color: side < 0 ? C.ink : C.text, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 34px", boxSizing: "border-box", translate: `${-side * join * 24}px 0` }}>
+      <div style={{ fontSize: 50, fontWeight: 840 }}>{name}</div><div style={{ fontSize: 30, fontWeight: 560, opacity: 0.8 }}>{sub}</div></div>);
+  return <div style={{ display: "grid", gap: 34, paddingTop: 10 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>{half("X25519", "Proven classical method", -1)}<span style={{ fontSize: 80, fontWeight: 840, color: C.muted }}>+</span>{half("ML-KEM-768", "NIST FIPS 203, post-quantum", 1)}</div>
+    <div style={{ borderRadius: 16, padding: "30px 34px", background: C.signal, color: C.ink, opacity: key, translate: `0 ${(1 - key) * 40}px` }}>
+      <div style={{ fontSize: 56, fontWeight: 860, letterSpacing: "-0.02em" }}>One shared key</div>
+      <div style={{ fontSize: 32, fontWeight: 600 }}>To read the traffic, an attacker must break both.</div></div>
+  </div>;
+};
+const pqserve: Parts = [
+  [2.8, <Title name="PQ-Serve" line="My portfolio, served by Rust over post-quantum TLS." />],
+  [4.6, <Scene caption="Traffic recorded today can be opened later"><Harvest /></Scene>],
+  [4.2, <Scene caption="So the key comes from two methods"><Hybrid /></Scene>],
+  [4, <Scene caption="Chrome picks it on its own"><Screen shots={["rs-pq"]} to={[250, 370, 740]} move={[0.8, 2.2]} /></Scene>],
+  [4.6, <Scene caption="One command checks any site"><Terminal size={28} cmd="pqcheck localhost:8443 muhammadabuzarqureshi.github.io google.com" lines={[
+    { t: "localhost:8443", at: 1.4 }, { t: "  post-quantum   YES  X25519MLKEM768", c: C.good, at: 1.6 },
+    { t: "muhammadabuzarqureshi.github.io", at: 2.1 }, { t: "  post-quantum   YES  X25519MLKEM768", c: C.good, at: 2.3 },
+    { t: "google.com", at: 2.8 }, { t: "  post-quantum   YES  X25519MLKEM768", c: C.good, at: 3.0 }]} /></Scene>],
+  [4.6, <Scene caption="Every trick gets nothing"><Terminal size={32} cmd="curl https://localhost:8443/<attack>" lines={[
+    ...([["/../Cargo.toml", "404"], ["/%2e%2e/Cargo.toml", "404"], ["/.git/config", "404"], ["//evil.com/", "404"], ["POST /", "405"], ["400 requests at once", "92 x 429"], ["TLS 1.2 handshake", "refused"]] as const)
+      .map(([a, b], i) => ({ t: `  ${a.padEnd(26)}${b}`, c: C.bad, at: 1.4 + i * 0.3 }))]} /></Scene>],
+  [3.8, <Scene caption="Locked down beyond TLS"><Screen shots={["rs-pq-list"]} from={[250, 0, 800]} to={[250, 60, 800]} move={[0.5, 3]} /></Scene>],
+  [3, <End name="PQ-Serve" note="Rust · rustls · ML-KEM-768" />],
+];
+
 // The ids are the file names on the site
-export const REELS: Record<string, Parts> = { rosta, cybersim, "service-crm": crm, "iff-sentinel": sentinel, nullpath, jarvis, packfocus, achivex };
+export const REELS: Record<string, Parts> = { "pq-serve": pqserve, rosta, cybersim, "service-crm": crm, "iff-sentinel": sentinel, nullpath, jarvis, packfocus, achivex };

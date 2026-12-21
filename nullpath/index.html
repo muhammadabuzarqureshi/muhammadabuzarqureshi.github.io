@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com 'sha256-JhT5zeXyYsT8XIP0JNAMXOKgR2kDVV+acF+Y5xCtxWQ='; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J2RLK51PYY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-J2RLK51PYY');
+</script>
 <title>Try NullPath: encrypted messages that all look the same</title>
 <meta name="description" content="Send messages through NullPath's real Rust code in your browser. Every message becomes 1,024-byte envelopes among decoys. Spot the real one, or tamper with it.">
 <meta name="author" content="Muhammad Abu Zar Qureshi">

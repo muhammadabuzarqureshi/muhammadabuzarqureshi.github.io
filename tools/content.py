@@ -30,6 +30,7 @@ CV_SKILLS = ("Support", "IT helpdesk, technical support, user access, network fa
 
 # name, image in assets/img (None = the drawn NullPath diagram), description, stack, repository (None = private code)
 PROJECTS = [
+    ("PQ-Serve", "pq-serve", "This portfolio, served by my own web server in Rust. Visitors connect over TLS 1.3 with post-quantum key exchange, X25519 together with ML-KEM-768, and a page shows each visitor how their own connection is protected.", "Rust, Tokio, Axum, rustls, AWS-LC, ML-KEM", None),
     ("Rosta", "rosta", "An HR system for Hungarian companies, from the first CV to payday. It interviews candidates with AI, spots career histories that cannot be true, and runs attendance, contracts and payroll.", "Python, FastAPI, React, TypeScript, PostgreSQL, Gemini", None),
     ("CyberSim", "cybersim", "A network lab for aircraft. You draw the links between sensors, cockpit and ground, attack them in simulation, and measure which protection works. Nine lessons teach how each system talks.", "JavaScript, SVG, ARINC 429, AFDX, ACARS, ADS-B", "aviation-cybersim"),
     ("IFF-Sentinel", "iff-sentinel", "Tests login code by attacking it. It sends 14 hostile requests, such as replayed logins and tampered tokens, to a running app and reports which ones get through. An AI model on the same computer can explain each finding, so no code leaves the machine.", "Rust, Python, Qwen2.5-Coder", "IFF-Sentinel"),
@@ -42,7 +43,7 @@ PROJECTS = [
 ]
 
 # A video per project in assets/video, made in the video folder: name -> (file, seconds)
-VIDEOS = {"Rosta": ("rosta", 30), "CyberSim": ("cybersim", 29), "Service CRM": ("service-crm", 24), "IFF-Sentinel": ("iff-sentinel", 23), "NullPath": ("nullpath", 22), "Jarvis": ("jarvis", 22), "PackFocus-Bot": ("packfocus", 28), "Achivex Search": ("achivex", 21)}
+VIDEOS = {"PQ-Serve": ("pq-serve", 31), "Rosta": ("rosta", 30), "CyberSim": ("cybersim", 29), "Service CRM": ("service-crm", 24), "IFF-Sentinel": ("iff-sentinel", 23), "NullPath": ("nullpath", 22), "Jarvis": ("jarvis", 22), "PackFocus-Bot": ("packfocus", 28), "Achivex Search": ("achivex", 21)}
 
 # Projects you can try in the browser
 LIVE = {"CyberSim": "/cybersim/", "IFF-Sentinel": "/iff-sentinel/", "NullPath": "/nullpath/", "Achivex Search": "/achivex/"}
@@ -123,6 +124,25 @@ MAN = [
 
 # Project pages, at /projects/<key>.html. Facts come from each repository's README.
 CASES = {
+    "pq-serve": {
+        "name": "PQ-Serve",
+        "lead": "This portfolio, served by my own web server in Rust over TLS 1.3, with post-quantum key exchange for every browser that supports it.",
+        "facts": [("Built with", "Rust, Tokio, Axum, rustls"), ("Key exchange", "X25519MLKEM768"), ("Automated tests", "8 passing"), ("Code", "Private")],
+        "figure": ("pq-serve", "The PQ-Serve check page saying Your connection is post-quantum, with the key exchange X25519MLKEM768 and TLS 1.3", "The /pq page as Chrome sees it. It shows every visitor their own connection."),
+        "problem": "Someone can record encrypted traffic today and keep it until a quantum computer can break the key exchange. I wanted my own site to be safe from that now, and to control every part of how it is served.",
+        "steps": ["The server is written in Rust with no unsafe code. It accepts only TLS 1.3, through rustls with AWS-LC for the cryptography.",
+                  "It offers hybrid X25519MLKEM768 first: the key comes from classical X25519 and post-quantum ML-KEM-768 together, so an attacker has to break both. Older browsers fall back to X25519.",
+                  "Every page of the site is built into the program, so it never reads a file from disk while running.",
+                  "Each response carries strict security headers, and each visitor has limits on connections and requests.",
+                  "The /pq page reads the handshake and tells the visitor which key exchange their browser used. A small tool, pqcheck, tests any website the same way."],
+        "result": ["Chrome connected with X25519MLKEM768 over HTTP/2, and every page, video and WebAssembly demo of the site ran without errors under the stricter security policy.",
+                   "I sent it path tricks such as /../Cargo.toml, /.git/config and //evil.com/, and each got a 404. A POST got 405, a TLS 1.2 handshake was refused, and 92 of 400 rapid requests were turned away."],
+        "table": (["Site, checked with pqcheck", "Post-quantum"], [["PQ-Serve", "Yes"], ["This site on GitHub Pages", "Yes"], ["google.com", "Yes"]]),
+        "limits": ["The certificate is still signed with classical ECDSA, like every public site today, because browsers do not accept post-quantum certificates yet.",
+                   "Browsers without ML-KEM still connect with classical X25519, unless the server runs in post-quantum-only mode.",
+                   "It needs a server of its own. GitHub Pages cannot run it, so the live site stays on GitHub Pages for now.",
+                   "The code is private."],
+    },
     "past-ai-frame": {
         "name": "Past AI Frame",
         "meta": 'An automated YouTube history channel. Once a day it writes, voices, renders and schedules a new Short in English and Urdu, with no clicks.',
@@ -274,6 +294,48 @@ CASES = {
 TOPICS = ["Cybersecurity", "AI", "Software development", "IT operations"]
 
 ARTICLES = [
+    {
+        "slug": "post-quantum-portfolio-in-rust",
+        "status": "Built and tested on my computer. The code is private.",
+        "title": "HTTPS is not ending: serving my portfolio over post-quantum TLS in Rust",
+        "desc": "HTTPS is not being replaced. Its key exchange is getting a post-quantum half. Why that matters, what I found when I checked my own site, and the Rust server I wrote to control every part of it.",
+        "meta": "HTTPS is not being replaced, its key exchange is going post-quantum. What I found on my own site, and the Rust server I built for it.",
+        "seo_title": "Serving my portfolio over post-quantum TLS in Rust",
+        "date": "2026-12-22",
+        "topic": "Cybersecurity",
+        "tags": ["Post-quantum", "TLS", "Rust"],
+        "project": ("PQ-Serve", "/projects/pq-serve.html"),
+        "image": ("pq-serve", "The PQ-Serve check page saying Your connection is post-quantum, with the key exchange X25519MLKEM768 and TLS 1.3"),
+        "body": [
+            "I kept hearing that HTTPS is ending and post-quantum is starting. That is not quite right. HTTPS is staying. What is changing is one step inside it: how the browser and the server agree on a secret key.",
+            ("h", "The threat is recording, not reading"),
+            "A large quantum computer could break the key exchanges most sites have used for years, such as X25519. That computer does not exist yet, but it does not need to. Someone can record encrypted traffic today, store it, and decrypt it once the computer arrives. Anything that must stay private for ten years is already at risk.",
+            "The fix is a hybrid key exchange called X25519MLKEM768. The browser and server run classical X25519 and ML-KEM-768, the post-quantum method NIST standardised as FIPS 203, at the same time, and combine both results into one key. To read the traffic, an attacker has to break both. If ML-KEM turns out to have a weakness, X25519 still protects you today.",
+            ("h", "My site already had it"),
+            'Before building anything I checked my live site. I wrote a small tool, pqcheck, that connects once offering only the post-quantum method and once offering only classical ones. GitHub Pages answered with X25519MLKEM768. So does Google. Chrome, Edge and Firefox turn it on by themselves, so most visitors were already protected without me doing anything.',
+            "That changed the goal. I was not rescuing a broken site. I wanted to control every part of how it is served, and to learn what a post-quantum server needs.",
+            ("h", "What the Rust server does"),
+            ("ul", ["<b>TLS 1.3 only,</b> through rustls with AWS-LC, which has ML-KEM. TLS 1.2 and 0-RTT data, which can be replayed, are refused.",
+                    "<b>Post-quantum first.</b> Older browsers fall back to X25519. A switch can refuse them instead.",
+                    "<b>No unsafe code,</b> so memory bugs such as buffer overflows cannot happen in my part of the server.",
+                    "<b>The site is built into the program.</b> It never opens a file on disk while running, so a crafted address such as /../Cargo.toml has nothing to reach.",
+                    "<b>Strict headers and limits:</b> a Content-Security-Policy, HSTS, no framing, and caps on connections and requests per visitor."]),
+            "Choosing the key exchange is a few lines. The order matters: the first group the browser also supports wins.",
+            ("code", "src/tls.rs", 'let mut p = aws_lc_rs::default_provider();\np.kx_groups = if pq_only {\n    vec![kx::X25519MLKEM768]\n} else {\n    vec![kx::X25519MLKEM768, kx::X25519, kx::SECP256R1]\n};'),
+            'The server also reads the result of each handshake and passes it to the page. The <a href="/projects/pq-serve.html">/pq page</a> tells every visitor which key exchange their own browser used, instead of asking them to trust me.',
+            ("h", "Four mistakes I made on the way"),
+            ("ul", ["<b>A colour broke the build.</b> The page's HTML sat in a Rust raw string that ends with a quote and a hash. The theme colour #08090a starts with exactly that, so the string ended early.",
+                    "<b>localhost was not where I thought.</b> pqcheck could not connect because localhost resolved to the IPv6 address first, and the server only listened on IPv4. It now tries every address.",
+                    "<b>New pages were missing.</b> The copy script took only files git already tracked, so the new project page and its video were left out. It now also takes new files, while anything .gitignore excludes, such as my private CV, still stays out.",
+                    "<b>A build that did nothing.</b> Cargo did not notice new files in the site folder and finished in a third of a second with the old pages. A small build script now tells it to watch that folder."]),
+            ("h", "How I tested it"),
+            "Chrome connected with X25519MLKEM768 over HTTP/2, and every page, video and WebAssembly demo of the site ran without errors under the stricter policy. The site's own checks passed on all 34 pages at five screen widths in both themes.",
+            "I also attacked it. Path tricks such as /../Cargo.toml, /.git/config and //evil.com/ all got a 404. A POST got 405, a TLS 1.2 handshake was refused, and 92 of 400 requests sent at once were turned away by the rate limit.",
+            ("h", "What is still classical"),
+            "The certificate. It proves the site is really mine, and it is signed with classical ECDSA, as on every public site today, because browsers do not yet accept post-quantum certificates. That is acceptable for now: a forged certificate only helps an attacker at the moment of the connection, so it can wait for a quantum computer to exist. Recorded traffic cannot wait, which is why the key exchange comes first.",
+            "The server also needs a machine of its own. GitHub Pages only hosts files, so for now the live site stays there, where it is already post-quantum.",
+        ],
+    },
     {
         "slug": "building-rosta-hr-system",
         "status": "Built and tested on made-up company data. The code is private.",
