@@ -559,7 +559,7 @@ ARTICLES = [
             ("h", "Proving it still gives the same answers"),
             "A port is only useful if it behaves like the original, so each one has a test that compares the two:",
             ("ul", ["<b>IFF-Sentinel:</b> with every hole open, the browser version gives the same 14 verdicts as the run saved in the repository: 4 passed, 10 failed. With every hole closed, all 14 pass, as in the saved run. Closing any one hole changes exactly one check, its own.",
-                    "<b>NullPath:</b> 400 messages each way arrive intact. A replayed message and a changed byte in the real envelope are refused, a changed decoy is ignored, and the real envelope lands in each position about equally often.",
+                    "<b>NullPath:</b> 400 messages, 200 in each direction, arrive intact. A replayed message and a changed byte in the real envelope are refused, a changed decoy is ignored, and the real envelope lands in each position about equally often.",
                     "<b>Achivex Search,</b> my search engine, is JavaScript, so its index and SEO audit moved to the browser directly. On eight pages of this site, the browser version and the real server gave the same titles, text, SEO scores and search scores, with no differences at all."]),
             "The two WebAssembly files are about 180 KB for NullPath and 700 KB for IFF-Sentinel.",
             ("h", "Try them"),
