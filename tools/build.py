@@ -91,7 +91,7 @@ PERSON = {
     "affiliation": {"@type": "CollegeOrUniversity", "name": "The Superior University"},
     "knowsAbout": ["Software development", "IT management", "Cybersecurity", "AI automation", "Python", "Rust", "API integration", "ERP administration", "ISO/IEC 27001"],
     "hasCredential": [{"@type": "EducationalOccupationalCredential", "name": c[0]} for c in FEATURED[:4]],
-    "sameAs": [LI, GH],
+    "sameAs": [LI, GH, RG],
 }
 
 
@@ -106,6 +106,9 @@ def attr(t):
 
 def previews(pics):
     return "\n".join(f'<meta property="og:image" content="{SITE}{src}">\n<meta property="og:image:width" content="{w}">\n<meta property="og:image:height" content="{h}">\n<meta property="og:image:alt" content="{attr(alt)}">' for src, w, h, alt in pics)
+
+
+ELSEWHERE_LI = "".join(f'<li><a href="{u}" rel="me noopener">{t}</a></li>' for t, u in ELSEWHERE)
 
 
 def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,), profile=False, article=None):
@@ -172,7 +175,7 @@ def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,)
 <div class="ft">
 <div><a class="mark" href="/"><img class="logo" src="/assets/img/logo-96.webp" alt="" width="38" height="38" loading="lazy"><span>{NAME}</span></a><p>Software developer and IT manager in Lahore, Pakistan, working remotely with Hungary.</p><p>&copy; {TODAY.year} {NAME}</p></div>
 <div><h2>Pages</h2><ul>{links}</ul></div>
-<div><h2>Elsewhere</h2><ul><li><a href="mailto:{EMAIL}">Email</a></li><li><a href="{LI}" rel="me noopener">LinkedIn</a></li><li><a href="{GH}" rel="me noopener">GitHub</a></li><li><a href="/cv.html">CV</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul><li><a href="mailto:{EMAIL}">Email</a></li><li><a href="{LI}" rel="me noopener">LinkedIn</a></li><li><a href="{GH}" rel="me noopener">GitHub</a></li><li><a href="/cv.html">CV</a></li>{ELSEWHERE_LI}</ul></div>
 </div>
 <svg class="big" viewBox="0 0 1000 178" aria-hidden="true"><text x="500" y="166" text-anchor="middle" font-size="214" textLength="985" lengthAdjust="spacingAndGlyphs">QURESHI</text></svg>
 </footer>
@@ -299,12 +302,27 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 ''' + f'<section class="sec"><div class="in deckwrap"><div><h2>Tech <em class="hi">stack</em></h2><div class="tabs" role="tablist" aria-label="Technology groups">{tabs}</div><div class="btns"><a class="btn" href="/skills.html">Where I\'ve used them</a></div></div><div class="deck">{deck}</div></div></section>',
      ld={"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME, "inLanguage": "en"}, {"@type": "ProfilePage", "url": SITE + "/", "dateModified": str(TODAY), "primaryImageOfPage": {"@id": SITE + "/#photo"}, "mainEntity": {"@id": SITE + "/#person"}}, PERSON]}, pics=(SHARE, FACE), profile=True)
 
+def publications():
+    items = []
+    for title, doi, project in PAPERS:
+        about = f'About <a href="/projects/{CASE_OF[project]}.html">{project}</a>. ' if project in CASE_OF else "About running NullPath and IFF-Sentinel in the browser. "
+        items.append((f'<a href="https://doi.org/{doi}" rel="noopener">{title}</a>', "Technical report, Zenodo, December 2026",
+                      f'{about}Not peer reviewed. CC BY 4.0. DOI: <a href="https://doi.org/{doi}" rel="noopener">{doi}</a>'))
+    return rows(items)
+
+
+PAPERS_LD = {"@context": "https://schema.org", "@graph": [{"@type": "Report", "name": t, "url": f"https://doi.org/{d}", "identifier": f"https://doi.org/{d}",
+             "author": {"@id": SITE + "/#person"}, "datePublished": "2026-12", "publisher": {"@type": "Organization", "name": "Zenodo"},
+             "license": "https://creativecommons.org/licenses/by/4.0/", "inLanguage": "en"} for t, d, _ in PAPERS]}
+
+
 # ---------------------------------------------------------------- projects
 page("projects.html", f"Projects | {NAME}", f"Ten projects by {NAME}: an HR system, an aircraft network lab, Rust security tools, AI assistants, a search engine and a YouTube channel.",
      hero('My <em class="hi">projects</em>', "An HR system, an aircraft network lab, security tools, AI assistants and a search engine. The code for six of them is on GitHub, and four run in your browser.")
      + section(f'<h2>Main <em class="hi">projects</em></h2>{panels()}', True)
+     + section(f'<h2>Research <em class="hi">publications</em></h2><p class="lead">Five technical reports on my own software, published on Zenodo with a DOI and an open CC BY 4.0 licence. They are not peer-reviewed journal papers. The scripts and raw data behind every number are in the <a href="{PAPERS_REPO}" rel="noopener">research-papers repository</a> on GitHub.</p>{publications()}', True)
      + section(f'<h2>Work for <em class="hi">companies</em></h2><p class="lead">This code is private, so here is what each job covers.</p>{rows(COMPANY_WORK)}', True)
-     + section(f'<h2>Private <em class="hi">automation</em></h2>{rows(PRIVATE_WORK)}', True))
+     + section(f'<h2>Private <em class="hi">automation</em></h2>{rows(PRIVATE_WORK)}', True), ld=PAPERS_LD)
 
 # ---------------------------------------------------------------- one page per main project
 def prose(items):
@@ -366,7 +384,7 @@ for i, a in enumerate(ARTICLES):
              {"@type": "BlogPosting", "headline": a["title"], "description": a["desc"], "url": SITE + url, "mainEntityOfPage": SITE + url,
               "datePublished": a["date"], "dateModified": a["date"], "image": SITE + pics[0][0], "inLanguage": "en",
               "articleSection": a["topic"], "keywords": ", ".join([a["topic"], *a["tags"]]), "wordCount": words(a),
-              "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/", "jobTitle": "Software Developer and IT Manager", "sameAs": [LI, GH]},
+              "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/", "jobTitle": "Software Developer and IT Manager", "sameAs": [LI, GH, RG]},
               "publisher": {"@type": "Person", "@id": SITE + "/#person", "name": NAME},
               "isPartOf": {"@type": "Blog", "@id": SITE + "/blog/#blog"}},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": SITE + "/blog/"}, {"@type": "ListItem", "position": 2, "name": a["title"], "item": SITE + url}]}]},

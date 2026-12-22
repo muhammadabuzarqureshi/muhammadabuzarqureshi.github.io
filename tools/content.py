@@ -4,6 +4,8 @@ SITE = "https://muhammadabuzarqureshi.github.io"
 NAME = "Muhammad Abu Zar Qureshi"
 LI = "https://www.linkedin.com/in/muhammad-abu-zar-qureshi"
 GH = "https://github.com/muhammadabuzarqureshi"
+RG = "https://www.researchgate.net/profile/Muhammad-Abu-Zar-Qureshi-2"
+ELSEWHERE = [("ResearchGate", RG), ("Hugging Face", "https://huggingface.co/aiabuzarqureshi"), ("Devpost", "https://devpost.com/abuzarq66"), ("Gumroad", "https://abuzarq0.gumroad.com")]
 EMAIL = "abuzarq66@gmail.com"
 CERTS_LI = LI + "/details/certifications/"
 
@@ -47,6 +49,16 @@ VIDEOS = {"PQ-Serve": ("pq-serve", 31), "Rosta": ("rosta", 30), "CyberSim": ("cy
 
 # Projects you can try in the browser
 LIVE = {"CyberSim": "/cybersim/", "IFF-Sentinel": "/iff-sentinel/", "NullPath": "/nullpath/", "Achivex Search": "/achivex/"}
+
+# Technical reports on Zenodo: (title, DOI, project it is about)
+PAPERS = [
+    ("CyberSim: A Deterministic, Ground-Truth-Scored Simulator for Teaching Aircraft Data Network Security", "10.5281/zenodo.25515045", "CyberSim"),
+    ("IFF-Sentinel: Black-Box Testing of Login Systems with a Baseline-First Verdict Rule", "10.5281/zenodo.25515112", "IFF-Sentinel"),
+    ("NullPath: Hiding Message Length with Fixed-Size Envelopes and Keyed Decoy Placement", "10.5281/zenodo.25515339", "NullPath"),
+    ("PQ-Serve: A Small Static Web Server with Hybrid Post-Quantum TLS 1.3, and What It Costs", "10.5281/zenodo.25515166", "PQ-Serve"),
+    ("Same Code, No Server: Running Unmodified Rust Security Tools in the Browser with WASI and a Dependency Shim", "10.5281/zenodo.25515363", None),
+]
+PAPERS_REPO = "https://github.com/muhammadabuzarqureshi/research-papers"
 
 COMPANY_WORK = [
     ("AI for Hungarian law", "Kiss Péter Pál E.V.", "Architecture, backend logic and API integration for AI software related to Hungarian law."),
