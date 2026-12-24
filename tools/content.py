@@ -307,6 +307,28 @@ TOPICS = ["Cybersecurity", "AI", "Software development", "IT operations"]
 
 ARTICLES = [
     {
+        "slug": "building-my-own-search-engine",
+        "status": "Built, live demo in the browser.",
+        "title": "Building my own search engine: what a crawler and an index actually do",
+        "desc": "Achivex Search has its own crawler and index, term-frequency ranking and SEO checks. Building it taught me why search is mostly bookkeeping — and where a small engine honestly stops.",
+        "meta": "Achivex Search has its own crawler and index, term-frequency ranking and SEO checks. Why search is mostly bookkeeping, and where a small engine stops.",
+        "seo_title": "Building my own search engine: crawler and index",
+        "date": "2026-12-24",
+        "topic": "Software development",
+        "tags": ["Search", "Node.js", "Express", "SEO", "Crawler"],
+        "project": ("Achivex Search", "/achivex/"),
+        "image": ("achivex", "Achivex Search, a search engine with its own crawler and index"),
+        "body": [
+            "Every developer uses search engines every day. Far fewer have built even a small one. Achivex Search is my attempt: a search engine with its own crawler and index, built with Node.js and Express, using Cheerio to parse pages and Ollama where a local AI agent helps.",
+            "The crawler is the easy part to describe and the fiddly part to get right. It fetches a page, extracts the text and links, and decides what to visit next — while respecting that other people's servers are not mine to hammer. The index is where the real lesson was: search is mostly bookkeeping. For every word, I store which pages contain it and how often. That inverted index is what makes a query fast; without it, every search would mean re-reading every page.",
+            "Ranking in Achivex is term-frequency based: pages that mention the query terms more, in the right places, rank higher. It is honest, simple maths — and it shows its limits quickly. It does not understand synonyms, intent or authority the way a big engine does. I would rather show a ranking rule I can explain than pretend the results are smarter than they are.",
+            "Because I also care how my own site appears on Google, I built SEO checks into the tool: title and description presence, heading structure, and the basic signals a page sends to a crawler. Running those checks on my own portfolio taught me more than reading about SEO did — including how long indexing actually takes after you submit a sitemap.",
+            "What Achivex is not: it is not a Google competitor, it does not crawl the whole web, and its ranking is a learning implementation. What it is: proof that I understand the pipeline underneath search — crawl, index, rank, present — because I built each stage myself and can point to where each one breaks.",
+            "You can try the live demo and see the other projects on my site. If you have built a crawler or an index yourself, I would genuinely like to compare notes on where you drew the line between simple and smart ranking.",
+            '<a href="https://muhammadabuzarqureshi.github.io/achivex/">Live demo</a> &middot; <a href="https://muhammadabuzarqureshi.github.io/projects.html">Projects</a> &middot; <a href="https://github.com/muhammadabuzarqureshi" rel="noopener">GitHub</a>',
+        ],
+    },
+    {
         "slug": "post-quantum-portfolio-in-rust",
         "status": "Built and tested on my computer. The code is private.",
         "title": "HTTPS is not ending: serving my portfolio over post-quantum TLS in Rust",
