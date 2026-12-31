@@ -5,6 +5,7 @@ NAME = "Muhammad Abu Zar Qureshi"
 LI = "https://www.linkedin.com/in/muhammad-abu-zar-qureshi"
 GH = "https://github.com/muhammadabuzarqureshi"
 RG = "https://www.researchgate.net/profile/Muhammad-Abu-Zar-Qureshi-2"
+BLOGSPOT = "https://muhammadabuzarqureshi.blogspot.com/"
 ELSEWHERE = [("ResearchGate", RG), ("Hugging Face", "https://huggingface.co/aiabuzarqureshi"), ("Devpost", "https://devpost.com/abuzarq66"), ("Gumroad", "https://abuzarq0.gumroad.com")]
 EMAIL = "abuzarq66@gmail.com"
 CERTS_LI = LI + "/details/certifications/"

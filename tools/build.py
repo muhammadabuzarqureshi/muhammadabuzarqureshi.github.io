@@ -91,7 +91,7 @@ PERSON = {
     "affiliation": {"@type": "CollegeOrUniversity", "name": "The Superior University"},
     "knowsAbout": ["Software development", "IT management", "Cybersecurity", "AI automation", "Python", "Rust", "API integration", "ERP administration", "ISO/IEC 27001"],
     "hasCredential": [{"@type": "EducationalOccupationalCredential", "name": c[0]} for c in FEATURED[:4]],
-    "sameAs": [LI, GH, RG],
+    "sameAs": [LI, GH, RG, BLOGSPOT],
 }
 
 
@@ -161,7 +161,7 @@ def page(path, title, desc, body, ld=None, index=True, shell=True, pics=(SHARE,)
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-<a class="mark" href="/"><img class="logo" src="/assets/img/logo-96.webp" alt="" width="38" height="38"><span>Abu Zar</span></a>
+<a class="mark" href="/"><img class="logo" src="/assets/img/logo-96.webp" alt="" width="38" height="38"><span class="who"><span>Muhammad</span> <span>Abu Zar</span> <span>Qureshi</span></span></a>
 <nav class="pill" id="nav" aria-label="Main">{nav}</nav>
 <div class="tools">
 {ask}<button class="ico" id="theme" type="button" aria-label="Switch between dark and light theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
@@ -295,6 +295,7 @@ page("index.html", f"{NAME} | Software Developer and IT Manager", f"{NAME} is a 
 <div class="shot">{portrait(' fetchpriority="high"')}{INSTRUMENT}<span class="place">Lahore, Pakistan</span></div>
 </div></section>
 ''' + section(f'<h2>Things I\'ve <em class="hi">built</em></h2><p class="lead">Ten projects, from an HR system to an aircraft network lab and a YouTube channel that runs itself. Play the video to see each one working.</p>{panels()}') + '''
+''' + section(f'<h2>More from <em class="hi">{NAME}</em></h2><ul class="namelinks">' + "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in [("/projects.html", f"Projects by {NAME}"), ("/blog/", f"Blog by {NAME}"), ("/certificates.html", f"Certificates of {NAME}"), ("/experience.html", f"Work experience of {NAME}"), ("/contact.html", f"Contact {NAME}")]) + '</ul>') + '''
 ''' + section('<div class="bloghead"><h2>Latest from the <em class="hi">blog</em></h2><a class="btn" href="/blog/">All posts</a></div><p class="lead">What I learn about cybersecurity, AI and software development while building these projects.</p><ul class="posts cards">' + "".join(post_card(a) for a in ARTICLES[:3]) + '</ul>') + '''
 <section class="sec route"><div class="in"><div><h2>Lahore to <em class="hi">Hungary and the USA</em></h2><p class="lead">I live in Lahore and work remotely with both. Hungary shares a good part of my working day, and my evening is morning on the US East Coast.</p>
 <dl class="clocks"><div><dt>Lahore</dt><dd data-tz="Asia/Karachi">UTC+5</dd></div><div><dt>Budapest</dt><dd data-tz="Europe/Budapest">UTC+1</dd></div><div><dt>US East Coast</dt><dd data-tz="America/New_York">UTC-5</dd></div></dl></div>
@@ -384,7 +385,7 @@ for i, a in enumerate(ARTICLES):
              {"@type": "BlogPosting", "headline": a["title"], "description": a["desc"], "url": SITE + url, "mainEntityOfPage": SITE + url,
               "datePublished": a["date"], "dateModified": a["date"], "image": SITE + pics[0][0], "inLanguage": "en",
               "articleSection": a["topic"], "keywords": ", ".join([a["topic"], *a["tags"]]), "wordCount": words(a),
-              "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/", "jobTitle": "Software Developer and IT Manager", "sameAs": [LI, GH, RG]},
+              "author": {"@type": "Person", "@id": SITE + "/#person", "name": NAME, "url": SITE + "/", "jobTitle": "Software Developer and IT Manager", "sameAs": [LI, GH, RG, BLOGSPOT]},
               "publisher": {"@type": "Person", "@id": SITE + "/#person", "name": NAME},
               "isPartOf": {"@type": "Blog", "@id": SITE + "/blog/#blog"}},
              {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": SITE + "/blog/"}, {"@type": "ListItem", "position": 2, "name": a["title"], "item": SITE + url}]}]},
@@ -508,9 +509,8 @@ save("cv.html", f'''<!DOCTYPE html>
 ''')
 
 # ---------------------------------------------------------------- icon, sitemap, checks
-PHOTO_MAP = f"<image:image><image:loc>{SITE}{PHOTO}</image:loc></image:image>"
 urls = [h for h, _ in NAV] + [f"/projects/{k}.html" for k in CASES] + [f"/blog/{a['slug']}.html" for a in ARTICLES] + list(LIVE.values()) + ["/cv.html"]
-save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod>{PHOTO_MAP if u in ("/", "/about.html") else ""}</url>\n" for u in urls) + "</urlset>\n")
+save("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 
 # The try-it pages are written by hand. Their shared files get a version too, so browsers never keep an old copy.
 TRY = [ROOT / u.strip("/") / "index.html" for u in LIVE.values()]
